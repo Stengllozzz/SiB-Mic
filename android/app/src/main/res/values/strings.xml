@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SiB Mic</string>
+
+    <string name="notification_channel_name">Передача микрофона</string>
+    <string name="notification_channel_description">Уведомление о работе микрофона и передаче звука на ПК</string>
+    <string name="notification_title">SiB Mic: микрофон активен</string>
+    <string name="notification_waiting_peer">Ожидание подключения ПК…</string>
+    <string name="notification_waiting">Ожидание пакетов от ПК (%1$s)</string>
+    <string name="notification_sending">Передача звука на %1$s</string>
+    <string name="action_stop">Стоп</string>
+</resources>
