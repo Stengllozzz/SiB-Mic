@@ -1,4 +1,4 @@
-# SiB Mic
+# SiB-Mic
 
 **Микрофон из Android-телефона для Windows.** Телефон захватывает звук и передаёт его на ПК
 по Wi-Fi (UDP) или по USB (TCP через ADB). ПК подаёт звук в виртуальный кабель **VB-CABLE**,
@@ -12,7 +12,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **English:** SiB Mic turns an Android phone into a wireless microphone for Windows.
+> **English:** SiB-Mic turns an Android phone into a wireless microphone for Windows.
 > Audio is streamed over Wi-Fi (UDP) or USB (TCP via ADB) and played into VB-CABLE,
 > so Discord/Zoom/OBS see it as a regular microphone. See the [English section](#english).
 
@@ -23,7 +23,7 @@
 
 ```mermaid
 flowchart LR
-    A["Android: SiB Mic<br/>AudioRecord 48 кГц, PCM16"] -- "Wi-Fi: UDP 5000" --> B["Windows: SiB Mic<br/>приём, jitter-буфер"]
+    A["Android: SiB-Mic<br/>AudioRecord 48 кГц, PCM16"] -- "Wi-Fi: UDP 5000" --> B["Windows: SiB-Mic<br/>приём, jitter-буфер"]
     A -- "USB: ADB forward (TCP)" --> B
     B --> C["CABLE Input<br/>(устройство воспроизведения)"]
     C --> D["VB-CABLE<br/>виртуальный кабель"]
@@ -31,7 +31,7 @@ flowchart LR
     E --> F["Discord / Zoom / OBS / Steam"]
 ```
 
-> Важно: в SiB Mic выбирается **устройство воспроизведения** `CABLE Input`.
+> Важно: в SiB-Mic выбирается **устройство воспроизведения** `CABLE Input`.
 > Микрофоном в других программах будет парное устройство `CABLE Output` — это штатная
 > схема работы VB-CABLE, отдельный драйвер не нужен.
 
@@ -39,7 +39,7 @@ flowchart LR
 
 | Windows | Android: Wi-Fi | Android: USB (ADB) |
 |:---:|:---:|:---:|
-| <img src="docs/images/pc-main.png" width="520" alt="Окно SiB Mic на Windows"> | <img src="docs/images/android-wifi.png" width="250" alt="SiB Mic на Android, Wi-Fi"> | <img src="docs/images/android-usb.png" width="250" alt="SiB Mic на Android, USB (ADB)"> |
+| <img src="docs/images/pc-main.png" width="520" alt="Окно SiB-Mic на Windows"> | <img src="docs/images/android-wifi.png" width="250" alt="SiB-Mic на Android, Wi-Fi"> | <img src="docs/images/android-usb.png" width="250" alt="SiB-Mic на Android, USB (ADB)"> |
 
 ## Возможности
 
@@ -53,51 +53,59 @@ flowchart LR
   подсчёт потерь, пребуфер для сглаживания старта.
 - **VB-CABLE:** автоматически находит кабель и выбирает его по умолчанию; есть установка
   и инструкция из приложения.
-- **Windows Forms UI:** транспорт, порт, устройство вывода, частота 48/44,1/16 кГц, буфер,
-  VU-метр, статистика, цветной журнал.
-- **Трей:** крестик и минимизация прячут окно, приём продолжается. Alt+F4 и «Выход»
-  завершают программу и снимают ADB-проброс.
-- **Автозапуск** при входе в Windows (флажок в окне и пункт в меню трея).
+- **Компактное тёмное окно:** переключатель Wi-Fi/USB сверху, устройство вывода, уровень,
+  статистика; настройки (порт, частота, буфер, автопоиск) и журнал — в отдельных окнах.
+- **Трей:** иконка-микрофон меняет только цвет (красный — нет приёма, зелёный — звук идёт).
+  Крестик и минимизация прячут окно, приём продолжается. Alt+F4 и «Выход» завершают
+  программу и снимают ADB-проброс.
+- **Автозапуск** при входе в Windows: настраивается в установщике или в меню трея.
 - **Логи:** кольцевой буфер на 5000 строк; в файл пакетно (раз в 5 секунд) пишутся только
-  WARN/ERROR, ротация 3 × 5 МБ. Кнопка «Сохранить логи».
+  WARN/ERROR, ротация 3 × 5 МБ. В окне журнала есть кнопка «Сохранить логи».
 - **Android:** Kotlin + Jetpack Compose, foreground service, WakeLock и Wi-Fi lock,
   экран логов, смена порта, тёмная тема.
-- **Тесты:** 15 unit-тестов ПК-протокола и jitter-буфера, 3 теста Android-кодека,
+- **Тесты:** 18 unit-тестов ПК-протокола, уровня звука и jitter-буфера, 3 теста Android-кодека,
   самотесты UDP, рукопожатия и TCP/ADB.
 
 ## Требования
 
 - Windows 10/11 x64.
-- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download) для запуска готового exe
-  (для сборки — .NET 10 SDK).
 - [VB-CABLE](https://vb-audio.com/Cable/) — бесплатный виртуальный аудиокабель.
+  Установщик SiB-Mic ставит его автоматически, если кабеля ещё нет.
 - Телефон Android 10+ (API 29).
 - Wi-Fi: телефон и ПК в одной сети.
 - USB: кабель, включённая «Отладка по USB» и `adb.exe` из
-  [platform-tools](https://developer.android.com/tools/releases/platform-tools).
+  [platform-tools](https://developer.android.com/tools/releases/platform-tools)
+  (установщик кладёт его в папку программы).
+- Для сборки из исходников — .NET 10 SDK. Готовый self-contained exe и установщик
+  работают без установленного .NET.
 
 ## Быстрый старт
 
 Готовых релизов пока нет — соберите приложения из исходников (см. [Сборка](#сборка)).
-Если используете готовые файлы от автора, пропустите шаг сборки.
+Установщик Windows можно собрать скриптом `installer\build.ps1`: он ставит SiB-Mic
+в `Program Files`, при необходимости устанавливает VB-CABLE, кладёт ADB для USB-режима
+и предлагает включить автозапуск и ярлык на рабочем столе.
 
-1. **Установите VB-CABLE** и перезагрузите ПК, если установщик попросит.
+1. **Установите SiB-Mic** (запустите `SiBMic-Setup-*.exe` или соберите установщик сам).
+   Если ставите вручную: установите [VB-CABLE](https://vb-audio.com/Cable/) и перезагрузите ПК,
+   если установщик попросит.
 2. **Соберите и установите APK** на телефон:
    ```powershell
    cd android
    .\gradlew.bat assembleRelease
-   adb install -r app\build\outputs\apk\release\app-release.apk
+   adb install -r app\build\outputs\apk\release\sibmic.apk
    ```
-3. **Запустите SiB Mic на ПК**, в разделе «Аудиовыход» выберите
+3. **Запустите SiB-Mic на ПК**, в поле «Устройство вывода» выберите
    `CABLE Input (VB-Audio Virtual Cable)`.
-4. **Выберите транспорт** Wi-Fi или USB (ADB).
+4. **Выберите транспорт** Wi-Fi или USB (ADB) вверху окна.
 5. **На телефоне** выберите тот же транспорт, порт `5000` и нажмите **Старт**.
-6. **На ПК** нажмите **Подключиться**. Статус станет зелёным, VU-метр покажет уровень.
+6. **На ПК** нажмите **Подключиться**. Статус станет «Подключено», полоса уровня покажет сигнал.
 7. В Discord/Zoom/OBS выберите микрофон **CABLE Output (VB-Audio Virtual Cable)**.
    В Discord отключите шумоподавление/Krisp, если оно «съедает» тихую речь.
 
-Кнопка **Старт/Стоп** на ПК ставит вывод звука на паузу, не закрывая сетевой порт.
+Кнопка **Пауза** на ПК останавливает вывод звука, не закрывая сетевой порт.
 **Отключиться** полностью останавливает приём и снимает ADB-проброс.
+Порт, частота, буфер и автопоиск меняются в «Настройках» (ссылка внизу окна).
 
 ### Wi-Fi
 
@@ -109,7 +117,7 @@ IP вводить не нужно: ПК раз в секунду отправл�
 Вручную (PowerShell от администратора):
 
 ```powershell
-netsh advfirewall firewall add rule name="SiB Mic UDP 5000" dir=in action=allow protocol=UDP localport=5000
+netsh advfirewall firewall add rule name="SiB-Mic UDP 5000" dir=in action=allow protocol=UDP localport=5000
 ```
 
 ### USB (ADB)
@@ -120,17 +128,18 @@ USB-тетеринг и `ipconfig` не нужны. Схема: телефон �
 1. На телефоне включите «Отладка по USB»: **Настройки → О телефоне → 7 раз по «Номер сборки»
    → Для разработчиков → Отладка по USB**.
 2. Подключите кабель и подтвердите RSA-ключ.
-3. Положите `adb.exe`, `AdbWinApi.dll` и `AdbWinUsbApi.dll` (папка `platform-tools`)
-   рядом с `SiBMic.exe` — в подпапку `platform-tools\` или прямо к exe.
-   Порядок поиска: `<папка программы>\platform-tools\adb.exe` → `<папка программы>\adb.exe` → `PATH`.
+3. Установщик SiB-Mic уже кладёт `adb.exe`, `AdbWinApi.dll` и `AdbWinUsbApi.dll`
+   в `<папка программы>\platform-tools\`. При ручной установке положите их туда же
+   или рядом с `SiBMic.exe`. Порядок поиска: `<папка программы>\platform-tools\adb.exe`
+   → `<папка программы>\adb.exe` → `PATH`.
 4. На телефоне выберите **USB (ADB)** и нажмите **Старт**.
-5. На ПК выберите **USB (ADB)** и нажмите **Подключиться**. Если телефон ещё не авторизован,
-   ПК ждёт подтверждения RSA-ключа до 30 секунд.
-6. Кнопка **Проверить USB** запускает `adb devices` и печатает список устройств в журнал.
+5. На ПК переключитесь на вкладку **USB** и нажмите **Подключиться**. Если телефон ещё
+   не авторизован, ПК ждёт подтверждения RSA-ключа до 30 секунд. Список устройств и ход
+   подключения видны в журнале.
 
-ADB не входит в репозиторий: скачайте platform-tools с
-<https://developer.android.com/tools/releases/platform-tools>.
-Автоматической загрузки ADB нет.
+ADB не входит в репозиторий: установщик скачивает официальные
+[platform-tools](https://developer.android.com/tools/releases/platform-tools) при сборке.
+Автоматической загрузки ADB во время работы программы нет.
 
 ## Сборка
 
@@ -153,6 +162,23 @@ dotnet publish src\SiBMic.App\SiBMic.App.csproj -c Release -r win-x64 --self-con
 
 Для .NET 8 достаточно поменять `TargetFramework` на `net8.0-windows` — код совместим.
 
+### Установщик Windows
+
+Нужен [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`)
+и .NET 10 SDK. Скрипт:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+```
+
+Он публикует self-contained `SiBMic.exe`, скачивает официальные VB-CABLE Driver Pack и
+Android platform-tools (только `adb.exe` и две библиотеки; кэш — в `installer\cache\`),
+а затем компилирует `installer\SiBMic.iss`. Результат — `build\installer\SiBMic-Setup-<версия>.exe`.
+Установщик ставит программу в `Program Files\SiB-Mic`, при необходимости тихо ставит VB-CABLE,
+кладёт ADB, создаёт ярлыки и по желанию включает автозапуск (запись в `HKCU\...\Run`,
+видна в Диспетчере задач → Автозагрузка). Настройки в `%APPDATA%\SiBMic` при удалении
+сохраняются. Версия берётся из `Directory.Build.props`.
+
 ### Android
 
 Нужны JDK 17 и Android SDK (platform 34, build-tools 34.0.0).
@@ -167,8 +193,8 @@ cd android
 
 Готовые файлы:
 
-- `android\app\build\outputs\apk\debug\app-debug.apk`
-- `android\app\build\outputs\apk\release\app-release.apk`
+- `android\app\build\outputs\apk\debug\sibmic.apk`
+- `android\app\build\outputs\apk\release\sibmic.apk`
 
 Ключ подписи в репозиторий не входит. Для своей release-сборки создайте
 `android/keystore.properties`:
@@ -223,10 +249,10 @@ Android-приложение отправляет кадр 1024 сэмпла: 48
 - Журнал: `%APPDATA%\SiBMic\logs\sibmic.log` (ротация: до 3 файлов по 5 МБ)
 - Аварийные ошибки: `%APPDATA%\SiBMic\logs\crash.log`
 
-В окне хранится кольцевой буфер на 5000 строк. В файл асинхронно и пакетно (раз в 5 секунд)
-пишутся только WARN/ERROR, поэтому при стабильной работе файл почти не растёт.
-Даже при непрерывных ошибках размер ограничен ~15 МБ. Кнопка **Сохранить логи** выгружает
-весь буфер в выбранный файл.
+Приложение хранит кольцевой буфер на 5000 строк — он открывается по ссылке **Журнал** внизу
+окна. В файл асинхронно и пакетно (раз в 5 секунд) пишутся только WARN/ERROR, поэтому при
+стабильной работе файл почти не растёт. Даже при непрерывных ошибках размер ограничен ~15 МБ.
+Кнопка **Сохранить логи** выгружает весь буфер в выбранный файл.
 
 ## Диагностика
 
@@ -235,7 +261,7 @@ Android-приложение отправляет кадр 1024 сэмпла: 48
 | `Порт уже используется` | Другая программа заняла UDP/TCP-порт. Выберите другой порт в обоих приложениях. |
 | Статус «Ожидание пакетов…» | Один ли Wi-Fi, не блокирует ли брандмауэр UDP, нажата ли кнопка «Подключиться». IP вводить не нужно. |
 | Телефон пишет «Ожидание ПК» | Нажмите «Подключиться» на ПК: только тогда ПК шлёт `START`/`PING`. Порт и транспорт должны совпадать. |
-| USB: «ADB не найден» | Положите `platform-tools\adb.exe` рядом с `SiBMic.exe` или добавьте в `PATH`. |
+| USB: «ADB не найден» | Установите программу через установщик или положите `platform-tools\adb.exe` рядом с `SiBMic.exe` / добавьте в `PATH`. |
 | USB: просит подтвердить RSA-ключ | Разблокируйте телефон и нажмите «Разрешить». Подождите до 30 секунд. |
 | USB: «устройство не найдено» | Включена ли «Отладка по USB», исправен ли кабель, режим не «Только зарядка». |
 | Передача обрывается при выключенном экране | Разрешите фоновую работу и автозапуск (iQOO/vivo: Батарея → фоновые приложения → без ограничений). |
@@ -243,6 +269,7 @@ Android-приложение отправляет кадр 1024 сэмпла: 48
 | Тишина при выбранном CABLE Input | VB-CABLE установлен? Перезагружен ПК? Уровень `CABLE Input` в микшере не на нуле. |
 | Щелчки/обрывы | Увеличьте буфер до 150–250 мс; проверьте Wi-Fi 2,4/5 ГГц и загрузку канала. |
 | Окно закрылось, но звук идёт | Программа свернулась в трей. Полный выход — Alt+F4 или «Выход» в меню трея. |
+| Иконка в трее красная | Приём не идёт: нажмите «Подключиться» на ПК и «Старт» на телефоне. Зелёный цвет — звук принимается. |
 
 ## Структура проекта
 
@@ -257,13 +284,19 @@ src/
     Settings/
     Logging/
   SiBMic.App/             # Windows Forms UI
-    UI/LevelMeterControl.cs
+    Assets/app.ico        # иконка приложения (как в APK)
+    UI/                   # тема, контролы, иконки трея, уровень, настройки, журнал
     Logging/LogStore.cs
     AutoStart.cs          # автозапуск через HKCU\...\Run
     MainForm.cs           # окно, трей, ADB-режим
   SiBMic.TestSender/      # тестовый отправитель + self-test/handshake/tcp
 tests/
   SiBMic.Core.Tests/
+installer/
+  SiBMic.iss              # скрипт Inno Setup (VB-CABLE, ADB, автозапуск)
+  build.ps1               # публикация exe, загрузка зависимостей, сборка установщика
+tools/
+  make-app-icon.ps1       # генерация app.ico из векторного макета
 android/                  # Android-приложение (Kotlin + Compose)
   app/src/main/java/com/sibmic/app/
     audio/  net/  service/  ui/  data/
@@ -290,7 +323,7 @@ docs/
 
 ## English
 
-SiB Mic is a simple phone-as-microphone solution for Windows. The Android app captures
+SiB-Mic is a simple phone-as-microphone solution for Windows. The Android app captures
 48 kHz mono PCM16 audio and streams it to the PC over Wi-Fi (UDP) or USB (TCP through ADB).
 The PC app buffers the stream and plays it into [VB-CABLE](https://vb-audio.com/Cable/);
 other applications then use **CABLE Output** as a microphone.
@@ -300,13 +333,15 @@ other applications then use **CABLE Output** as a microphone.
 - Wi-Fi transport with automatic phone discovery (directed broadcasts, no IP entry).
 - USB transport via `adb forward` — no USB tethering and no `ipconfig`.
 - 1 Hz keepalive, jitter buffer, loss/duplicate statistics.
-- Windows Forms UI, tray icon, autostart, VB-CABLE auto-detection.
+- Compact dark Windows Forms UI, tray icon (red = idle, green = receiving audio),
+  autostart, VB-CABLE auto-detection.
+- Inno Setup installer: installs VB-CABLE and ADB, optional autostart and desktop shortcut.
 - Android: Kotlin, Jetpack Compose, foreground service, wake and Wi-Fi locks.
-- Tests: 15 PC unit tests, 3 Android codec tests, UDP/handshake/TCP self-tests.
+- Tests: 18 PC unit tests, 3 Android codec tests, UDP/handshake/TCP self-tests.
 
 **Quick start**
 
-1. Install VB-CABLE.
+1. Run the installer (installs VB-CABLE and ADB automatically), or install VB-CABLE manually.
 2. Build and install the APK: `cd android && gradlew.bat assembleRelease`.
 3. Run the Windows app and select `CABLE Input (VB-Audio Virtual Cable)`.
 4. Choose Wi-Fi or USB (ADB) on both sides, press **Старт** on the phone and
@@ -321,6 +356,8 @@ dotnet test tests\SiBMic.Core.Tests\SiBMic.Core.Tests.csproj
 cd android
 .\gradlew.bat assembleDebug
 .\gradlew.bat testDebugUnitTest
+# Windows installer (requires Inno Setup 6)
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
 See [docs/PROTOCOL.md](docs/PROTOCOL.md) and [android/README.md](android/README.md)

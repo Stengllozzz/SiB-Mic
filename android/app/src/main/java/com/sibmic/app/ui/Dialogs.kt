@@ -91,7 +91,7 @@ fun AboutDialog(version: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceDark,
-        title = { Text("SiB Mic", color = TextPrimary) },
+        title = { Text("SiB-Mic", color = TextPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Версия $version", color = TextSecondary)

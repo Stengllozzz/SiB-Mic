@@ -8,8 +8,9 @@ namespace SiBMic.App;
 /// </summary>
 internal static class AutoStart
 {
+    private const string ValueName = "SiB-Mic";
+    private const string LegacyValueName = "SiBMic";
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "SiBMic";
 
     private static string ExecutablePath =>
         Environment.ProcessPath ?? Application.ExecutablePath;
@@ -19,7 +20,8 @@ internal static class AutoStart
         try
         {
             using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
-            return key?.GetValue(ValueName) is string value && value.Length > 0;
+            return (key?.GetValue(ValueName) is string value && value.Length > 0) ||
+                   (key?.GetValue(LegacyValueName) is string legacy && legacy.Length > 0);
         }
         catch
         {
@@ -36,6 +38,9 @@ internal static class AutoStart
             {
                 return false;
             }
+
+            // Старое имя значения (без дефиса) могло остаться от ранних версий.
+            key.DeleteValue(LegacyValueName, throwOnMissingValue: false);
 
             if (enabled)
             {

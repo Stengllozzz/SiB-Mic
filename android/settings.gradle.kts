@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SiB Mic"
+rootProject.name = "SiB-Mic"
 include(":app")

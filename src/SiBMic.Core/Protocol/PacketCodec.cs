@@ -15,7 +15,7 @@ public enum PacketDecodeError
 }
 
 /// <summary>
-/// Кодирование и разбор UDP-пакетов SiB Mic.
+/// Кодирование и разбор UDP-пакетов SiB-Mic.
 ///
 /// Layout (little-endian):
 ///   0  .. 3   magic "SIBM"
@@ -123,7 +123,7 @@ public static class PacketCodec
     public static string DescribeError(PacketDecodeError error) => error switch
     {
         PacketDecodeError.TooShort => "пакет короче заголовка",
-        PacketDecodeError.BadMagic => "неверная сигнатура (не SiB Mic)",
+        PacketDecodeError.BadMagic => "неверная сигнатура (не SiB-Mic)",
         PacketDecodeError.UnsupportedVersion => "неподдерживаемая версия протокола",
         PacketDecodeError.InvalidLength => "длина в заголовке не совпадает с размером пакета",
         PacketDecodeError.PayloadTooLarge => "слишком большой аудиопакет",

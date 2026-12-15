@@ -12,7 +12,7 @@ using SiBMic.Core.Protocol;
 namespace SiBMic.TestSender;
 
 /// <summary>
-/// Тестовый отправитель: генерирует синусоиду и шлёт её UDP-пакетами SiB Mic.
+/// Тестовый отправитель: генерирует синусоиду и шлёт её UDP-пакетами SiB-Mic.
 /// Позволяет проверить ПК-клиент без Android-телефона.
 ///
 /// Примеры:
@@ -62,7 +62,7 @@ internal static class Program
         const double seconds = 1.5;
         int port = options.Port == ProtocolConstants.DefaultPort ? 5077 : options.Port;
 
-        Console.WriteLine("=== SiB Mic self-test ===");
+        Console.WriteLine("=== SiB-Mic self-test ===");
         Console.WriteLine($"UDP 127.0.0.1:{port}, {rate} Hz, {frameMs} ms frames, {seconds} s tone");
 
         var devices = AudioDeviceEnumerator.GetRenderDevices();
@@ -163,7 +163,7 @@ internal static class Program
 
     /// <summary>
     /// Проверяет TCP-приём для USB-режима через ADB: «телефон» — TCP-сервер,
-    /// ПК подключается как клиент, получает PING и пакеты SiB Mic,
+    /// ПК подключается как клиент, получает PING и пакеты SiB-Mic,
     /// затем переподключается после разрыва.
     /// </summary>
     private static int RunTcpSelfTest(SenderOptions options)
@@ -172,7 +172,7 @@ internal static class Program
         const int frameMs = 10;
         int port = options.Port == ProtocolConstants.DefaultPort ? 5079 : options.Port;
 
-        Console.WriteLine("=== SiB Mic TCP (USB/ADB) self-test ===");
+        Console.WriteLine("=== SiB-Mic TCP (USB/ADB) self-test ===");
         Console.WriteLine($"PC connects to 127.0.0.1:{port}, mock phone streams SIBM frames");
 
         using var listener = new TcpListener(IPAddress.Loopback, port);
@@ -309,7 +309,7 @@ internal static class Program
         int pcPort = options.Port == ProtocolConstants.DefaultPort ? 5077 : options.Port;
         int phonePort = pcPort < 65535 ? pcPort + 1 : pcPort - 1;
 
-        Console.WriteLine("=== SiB Mic handshake self-test ===");
+        Console.WriteLine("=== SiB-Mic handshake self-test ===");
         Console.WriteLine($"PC listens on UDP {pcPort}, mock phone on {phonePort}, {rate} Hz, {frameMs} ms frames");
 
         using var phone = new UdpClient(new IPEndPoint(IPAddress.Loopback, phonePort));
@@ -547,7 +547,7 @@ internal static class Program
 
     private static void PrintHelp(SenderOptions options)
     {
-        Console.WriteLine("SiB Mic test sender (PCM16 mono over UDP)");
+        Console.WriteLine("SiB-Mic test sender (PCM16 mono over UDP)");
         Console.WriteLine($"Target {options.Host}:{options.Port}, {options.Rate} Hz, {options.FrameMs} ms, " +
                           $"{options.Frequency} Hz, {options.Seconds:0.#} s, amp {options.Amplitude:0.00}");
         Console.WriteLine("Press Ctrl+C to stop.");

@@ -73,6 +73,17 @@ android {
     }
 }
 
+// Имя готового файла APK — sibmic.apk (и в debug, и в release).
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            (output as? com.android.build.api.variant.impl.VariantOutputImpl)
+                ?.outputFileName
+                ?.set("sibmic.apk")
+        }
+    }
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.09.03"))
 

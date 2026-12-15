@@ -92,6 +92,15 @@ public sealed class LogStore : ILogSink, IDisposable
         return result;
     }
 
+    /// <summary>Копия кольцевого буфера — для окна журнала при открытии.</summary>
+    public List<LogEntry> GetHistory()
+    {
+        lock (_gate)
+        {
+            return new List<LogEntry>(_history);
+        }
+    }
+
     /// <summary>Сохраняет кольцевой буфер в выбранный пользователем файл.</summary>
     public bool SaveHistory(string filePath)
     {

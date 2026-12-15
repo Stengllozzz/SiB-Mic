@@ -8,7 +8,7 @@ import java.nio.ByteOrder
 
 /**
  * Проверяет, что Android-отправитель формирует ровно тот заголовок,
- * который разбирает ПК-клиент SiB Mic.
+ * который разбирает ПК-клиент SiB-Mic.
  */
 class PacketCodecTest {
 

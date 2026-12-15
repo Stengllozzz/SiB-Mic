@@ -5,8 +5,10 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>SiBMic.App</RootNamespace>
     <AssemblyName>SiBMic</AssemblyName>
+    <AssemblyTitle>SiB-Mic</AssemblyTitle>
     <ApplicationDefaultFont>Segoe UI, 9pt</ApplicationDefaultFont>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

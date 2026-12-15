@@ -4,7 +4,7 @@ package com.sibmic.app.net
  * Общий интерфейс транспорта звука.
  *
  * Wi-Fi использует UDP ([UdpTransport]), USB-режим через ADB — TCP ([TcpTransport]).
- * Формат пакетов одинаковый: заголовок SiB Mic + PCM 16-bit mono.
+ * Формат пакетов одинаковый: заголовок SiB-Mic + PCM 16-bit mono.
  */
 interface AudioTransport {
 

@@ -3,10 +3,10 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.1.0</Version>
-    <Authors>SiB Mic</Authors>
-    <Company>SiB Mic</Company>
-    <Product>SiB Mic</Product>
+    <Version>0.2.0</Version>
+    <Authors>SiB-Mic</Authors>
+    <Company>SiB-Mic</Company>
+    <Product>SiB-Mic</Product>
     <Copyright>Personal use</Copyright>
   </PropertyGroup>
 </Project>

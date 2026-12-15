@@ -15,15 +15,12 @@ namespace SiBMic.App;
 
 public sealed class MainForm : Form
 {
-    private static readonly Color StatusGray = Color.FromArgb(90, 99, 112);
-    private static readonly Color StatusGreen = Color.FromArgb(30, 132, 73);
-    private static readonly Color StatusOrange = Color.FromArgb(185, 119, 14);
-    private static readonly Color StatusRed = Color.FromArgb(192, 57, 43);
     private const string VbCableUrl = "https://vb-audio.com/Cable/";
 
     private readonly SettingsStore _settingsStore;
     private readonly LogStore _log;
     private readonly ConcurrentQueue<Action> _uiActions = new();
+    private readonly ToolTip _statusToolTip = new();
 
     private AppSettings _settings;
     private ReceiverEngine? _engine;
@@ -31,29 +28,28 @@ public sealed class MainForm : Form
     private int _uiTick;
     private int _sessionId;
 
-    private TextBox _ipBox = null!;
-    private Label _ipLabel = null!;
-    private Label _usbInfoLabel = null!;
-    private Button _checkUsbButton = null!;
+    private SegmentedControl _transportTabs = null!;
+    private CardPanel _wifiCard = null!;
+    private CardPanel _usbCard = null!;
+    private TableLayoutPanel _ipRow = null!;
     private CheckBox _autoDiscoverBox = null!;
-    private CheckBox _autostartCheck = null!;
-    private ComboBox _transportBox = null!;
-    private NumericUpDown _portBox = null!;
-    private ComboBox _rateBox = null!;
-    private NumericUpDown _bufferBox = null!;
-    private ComboBox _deviceBox = null!;
-    private Button _refreshDevicesButton = null!;
-    private Button _connectButton = null!;
-    private Button _startStopButton = null!;
+    private TextBox _ipBox = null!;
+    private RoundedButton _checkUsbButton = null!;
+    private DeviceSelector _deviceBox = null!;
+    private RoundedButton _refreshDevicesButton = null!;
+    private TableLayoutPanel _buttonRow = null!;
+    private RoundedButton _connectButton = null!;
+    private RoundedButton _pauseButton = null!;
     private LevelMeterControl _meter = null!;
     private Label _levelLabel = null!;
     private Label _statsLabel = null!;
     private Label _statusLabel = null!;
+    private Label _statusDot = null!;
+    private Label _statusPill = null!;
     private Label _cableHint = null!;
     private LinkLabel _cableLink = null!;
-    private Label _transportHint = null!;
-    private RichTextBox _logBox = null!;
-    private Label _logPathLabel = null!;
+    private LinkLabel _settingsLink = null!;
+    private LogForm? _logForm;
 
     // USB (ADB)
     private AdbManager? _adb;
@@ -63,6 +59,10 @@ public sealed class MainForm : Form
     // Трей и полное завершение
     private NotifyIcon? _trayIcon;
     private ToolStripMenuItem? _trayAutostartItem;
+    private Icon? _trayRed;
+    private Icon? _trayGreen;
+    private Icon? _appIcon;
+    private bool _trayConnected;
     private bool _reallyExit;
     private bool _exitRequested;
     private bool _trayHintShown;
@@ -83,7 +83,7 @@ public sealed class MainForm : Form
         _uiTimer.Tick += (_, _) => OnUiTick();
         _uiTimer.Start();
 
-        _log.Info($"SiB Mic {Application.ProductVersion} запущен.");
+        _log.Info($"SiB-Mic {Application.ProductVersion} запущен.");
         _log.Info($"Настройки: {_settingsStore.FilePath}");
         if (_log.LogFilePath is not null)
         {
@@ -95,120 +95,390 @@ public sealed class MainForm : Form
     {
         SuspendLayout();
 
-        Text = $"SiB Mic — микрофон для ПК ({Application.ProductVersion})";
+        Text = "SiB-Mic";
+        Icon = _appIcon = MicIcons.CreateAppIcon(64);
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(1020, 800);
-        MinimumSize = new Size(960, 720);
-        BackColor = Color.FromArgb(244, 246, 249);
+        FormBorderStyle = FormBorderStyle.FixedSingle;
+        MaximizeBox = false;
+        MinimizeBox = true;
+        ClientSize = new Size(500, 470);
+        AutoSize = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        BackColor = Theme.Background;
+        ForeColor = Theme.TextPrimary;
         Font = new Font("Segoe UI", 9F);
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96F, 96F);
+        DoubleBuffered = true;
 
         var root = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Location = new Point(0, 0),
             ColumnCount = 1,
-            RowCount = 5,
-            Padding = new Padding(10, 8, 10, 8)
+            RowCount = 6,
+            Padding = new Padding(16, 14, 16, 12),
+            Margin = new Padding(0),
+            BackColor = Theme.Background
         };
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 468f));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));          // заголовок
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52f));     // Wi-Fi / USB
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 88f));     // карточка подключения
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));          // аудиовыход
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));          // кнопки и уровень
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));          // нижние ссылки
 
-        root.Controls.Add(BuildConnectionGroup(), 0, 0);
-        root.Controls.Add(BuildAudioGroup(), 0, 1);
-        root.Controls.Add(BuildReceiverGroup(), 0, 2);
-        root.Controls.Add(BuildLogGroup(), 0, 3);
-        root.Controls.Add(BuildBottomBar(), 0, 4);
+        root.Controls.Add(BuildHeader(), 0, 0);
+        root.Controls.Add(BuildTransportTabs(), 0, 1);
+        root.Controls.Add(BuildTransportHost(), 0, 2);
+        root.Controls.Add(BuildAudioCard(), 0, 3);
+        root.Controls.Add(BuildActionArea(), 0, 4);
+        root.Controls.Add(BuildFooter(), 0, 5);
 
         Controls.Add(root);
         ResumeLayout(performLayout: true);
     }
 
-    private GroupBox BuildConnectionGroup()
+    private Control BuildHeader()
     {
-        var grid = NewGrid(
-            (SizeType.AutoSize, 0f),
-            (SizeType.Percent, 100f),
-            (SizeType.AutoSize, 0f),
-            (SizeType.Absolute, 130f),
-            (SizeType.AutoSize, 0f),
-            (SizeType.Absolute, 90f),
-            (SizeType.Absolute, 158f),
-            (SizeType.Absolute, 120f));
-        grid.RowCount = 3;
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-        _ipLabel = MakeLabel("IP телефона:");
-
-        _ipBox = new TextBox
+        var header = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            Margin = new Padding(4, 7, 10, 5),
-            PlaceholderText = "192.168.1.100"
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            RowCount = 1,
+            Margin = new Padding(0, 0, 0, 2),
+            BackColor = Theme.Background
         };
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+        var left = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            WrapContents = false,
+            FlowDirection = FlowDirection.LeftToRight,
+            Margin = new Padding(0),
+            BackColor = Theme.Background
+        };
+
+        var iconBox = new PictureBox
+        {
+            Image = MicIcons.CreateAppBitmap(40),
+            SizeMode = PictureBoxSizeMode.Zoom,
+            Size = new Size(38, 38),
+            Margin = new Padding(0, 0, 11, 0),
+            BackColor = Theme.Background
+        };
+
+        var titles = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 1,
+            RowCount = 2,
+            Margin = new Padding(0),
+            BackColor = Theme.Background
+        };
+
+        var title = Theme.MakeLabel("SiB-Mic", Theme.TextPrimary, 14F, bold: true);
+        title.Margin = new Padding(0, 0, 0, 1);
+
+        var subtitle = Theme.MakeLabel("Микрофон для ПК", Theme.TextSecondary, 8.5F);
+        subtitle.Margin = new Padding(0, 0, 0, 0);
+
+        titles.Controls.Add(title, 0, 0);
+        titles.Controls.Add(subtitle, 0, 1);
+        left.Controls.Add(iconBox);
+        left.Controls.Add(titles);
+
+        var status = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            WrapContents = false,
+            FlowDirection = FlowDirection.LeftToRight,
+            Anchor = AnchorStyles.Right,
+            Margin = new Padding(0),
+            BackColor = Theme.Background
+        };
+
+        _statusDot = new Label
+        {
+            Text = "●",
+            AutoSize = true,
+            Font = new Font("Segoe UI", 12F),
+            ForeColor = Theme.Red,
+            BackColor = Theme.Background,
+            Margin = new Padding(0, 0, 4, 0)
+        };
+
+        _statusPill = new Label
+        {
+            Text = "Отключено",
+            AutoSize = true,
+            Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+            ForeColor = Theme.Red,
+            BackColor = Theme.Background,
+            Margin = new Padding(0, 6, 0, 0)
+        };
+
+        status.Controls.Add(_statusDot);
+        status.Controls.Add(_statusPill);
+
+        header.Controls.Add(left, 0, 0);
+        header.Controls.Add(status, 1, 0);
+        return header;
+    }
+
+    private Control BuildTransportTabs()
+    {
+        _transportTabs = new SegmentedControl("Wi-Fi", "USB")
+        {
+            Dock = DockStyle.Fill,
+            Height = 34,
+            Margin = new Padding(0, 10, 0, 8)
+        };
+        _transportTabs.SelectedIndexChanged += (_, _) => UpdateTransportUi();
+        return _transportTabs;
+    }
+
+    private Control BuildTransportHost()
+    {
+        var host = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 1,
+            Margin = new Padding(0),
+            BackColor = Theme.Background
+        };
+        host.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        host.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+
+        _wifiCard = BuildWifiCard();
+        _usbCard = BuildUsbCard();
+        host.Controls.Add(_wifiCard, 0, 0);
+        host.Controls.Add(_usbCard, 0, 0);
+        return host;
+    }
+
+    private CardPanel BuildWifiCard()
+    {
+        var card = new CardPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = false,
+            ColumnCount = 2,
+            RowCount = 3
+        };
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        _autoDiscoverBox = Theme.MakeCheckBox("Найти телефон автоматически");
+        _autoDiscoverBox.Checked = true;
+        _autoDiscoverBox.Margin = new Padding(0, 0, 0, 2);
+        _autoDiscoverBox.CheckedChanged += (_, _) => UpdateAutoDiscoverUi();
+        card.Controls.Add(_autoDiscoverBox, 0, 0);
+        card.SetColumnSpan(_autoDiscoverBox, 2);
+
+        _ipRow = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            RowCount = 1,
+            Margin = new Padding(0, 8, 0, 0),
+            BackColor = Theme.Surface
+        };
+        _ipRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        _ipRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+
+        var ipLabel = Theme.MakeLabel("IP телефона:", Theme.TextSecondary);
+        ipLabel.Anchor = AnchorStyles.Left;
+        ipLabel.Margin = new Padding(0, 0, 10, 0);
+
+        _ipBox = Theme.MakeTextBox();
+        _ipBox.Dock = DockStyle.Fill;
+        _ipBox.Height = 28;
+        _ipBox.PlaceholderText = "192.168.1.100";
+        _ipBox.Margin = new Padding(0);
         _ipBox.KeyDown += (_, e) =>
         {
-            if (e.KeyCode == Keys.Enter && _engine is null)
+            if (e.KeyCode == Keys.Enter && _engine is null && !_usbBusy)
             {
                 e.SuppressKeyPress = true;
                 Connect();
             }
         };
 
-        _usbInfoLabel = new Label
+        _ipRow.Controls.Add(ipLabel, 0, 0);
+        _ipRow.Controls.Add(_ipBox, 1, 0);
+        card.Controls.Add(_ipRow, 0, 1);
+        card.SetColumnSpan(_ipRow, 2);
+
+        var hint = Theme.MakeLabel("ПК и телефон должны быть в одной сети Wi-Fi.", Theme.TextSecondary, 8.5F);
+        hint.Margin = new Padding(0, 8, 0, 0);
+        card.Controls.Add(hint, 0, 2);
+        card.SetColumnSpan(hint, 2);
+
+        return card;
+    }
+
+    private CardPanel BuildUsbCard()
+    {
+        var card = new CardPanel
         {
             Dock = DockStyle.Fill,
             AutoSize = false,
-            Text = "USB (ADB). Включите «Отладка по USB» и подключите кабель. IP не нужен.",
-            ForeColor = Color.FromArgb(70, 80, 95),
+            ColumnCount = 2,
+            RowCount = 2
+        };
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var hint = Theme.MakeLabel("Включите «Отладка по USB» на телефоне и подключите кабель.", Theme.TextSecondary, 9F);
+        card.Controls.Add(hint, 0, 0);
+        card.SetColumnSpan(hint, 2);
+
+        var note = Theme.MakeLabel("IP и Wi-Fi не нужны — проброс порта сделает ADB.", Theme.TextMuted, 8.5F);
+        note.Anchor = AnchorStyles.Left;
+        note.Margin = new Padding(0, 10, 10, 0);
+
+        _checkUsbButton = new RoundedButton
+        {
+            Text = "Проверить ADB",
+            Kind = ButtonKind.Secondary,
+            Height = 30,
+            Width = 132,
+            Anchor = AnchorStyles.Right,
+            Margin = new Padding(0, 8, 0, 0)
+        };
+        _checkUsbButton.Click += (_, _) => CheckUsb();
+
+        card.Controls.Add(note, 0, 1);
+        card.Controls.Add(_checkUsbButton, 1, 1);
+        return card;
+    }
+
+    private CardPanel BuildAudioCard()
+    {
+        var card = new CardPanel
+        {
+            Dock = DockStyle.Top,
+            ColumnCount = 2,
+            RowCount = 3,
+            Margin = new Padding(0, 10, 0, 0)
+        };
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var label = Theme.MakeLabel("Устройство вывода", Theme.TextSecondary, 8.5F);
+        card.Controls.Add(label, 0, 0);
+        card.SetColumnSpan(label, 2);
+
+        _deviceBox = new DeviceSelector
+        {
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 6, 8, 0)
+        };
+        _deviceBox.SelectedIndexChanged += (_, _) => DeviceSelectionChanged();
+
+        _refreshDevicesButton = new RoundedButton
+        {
+            Text = "↻",
+            Kind = ButtonKind.Secondary,
+            Width = 38,
+            Height = 28,
+            Anchor = AnchorStyles.Right,
+            Margin = new Padding(0, 6, 0, 0),
+            Font = new Font("Segoe UI", 11F, FontStyle.Bold)
+        };
+        _refreshDevicesButton.Click += (_, _) => RefreshDevices(logWarning: true);
+
+        _cableHint = new Label
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = false,
+            Height = 20,
+            AutoEllipsis = true,
+            ForeColor = Theme.TextSecondary,
+            BackColor = Color.Transparent,
+            Font = new Font("Segoe UI", 8.5F),
             TextAlign = ContentAlignment.MiddleLeft,
-            Margin = new Padding(6, 4, 6, 4),
+            Margin = new Padding(0, 8, 10, 0)
+        };
+
+        _cableLink = Theme.MakeLink("Скачать", (_, _) => OpenUrl(VbCableUrl));
+        _cableLink.Anchor = AnchorStyles.Right;
+        _cableLink.Margin = new Padding(0, 8, 0, 0);
+
+        card.Controls.Add(_deviceBox, 0, 1);
+        card.Controls.Add(_refreshDevicesButton, 1, 1);
+        card.Controls.Add(_cableHint, 0, 2);
+        card.Controls.Add(_cableLink, 1, 2);
+        return card;
+    }
+
+    private Control BuildActionArea()
+    {
+        var panel = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 1,
+            RowCount = 4,
+            Margin = new Padding(0, 12, 0, 0),
+            BackColor = Theme.Background
+        };
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40f));
+        panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24f));
+        panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 18f));
+        panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 40f));
+
+        _buttonRow = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            Margin = new Padding(0),
+            BackColor = Theme.Background
+        };
+        _buttonRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+        _buttonRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+
+        _pauseButton = new RoundedButton
+        {
+            Text = "Пауза",
+            Kind = ButtonKind.Secondary,
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 0, 6, 0),
+            Font = new Font("Segoe UI", 9.5F),
             Visible = false
         };
+        _pauseButton.Click += (_, _) => ToggleAudio();
 
-        _autoDiscoverBox = new CheckBox
-        {
-            Text = "Автопоиск телефона по Wi-Fi — IP вводить не нужно",
-            AutoSize = true,
-            Checked = true,
-            Margin = new Padding(6, 2, 6, 4)
-        };
-        _autoDiscoverBox.CheckedChanged += (_, _) => UpdateAutoDiscoverUi();
-
-        _transportBox = new ComboBox
-        {
-            Dock = DockStyle.Fill,
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            Margin = new Padding(4, 6, 10, 4)
-        };
-        _transportBox.Items.AddRange(new object[] { "Wi-Fi", "USB (ADB)" });
-        _transportBox.SelectedIndexChanged += (_, _) =>
-        {
-            UpdateTransportHint();
-            UpdateTransportUi();
-        };
-
-        _portBox = new NumericUpDown
-        {
-            Minimum = 1024,
-            Maximum = 65535,
-            Value = 5000,
-            Dock = DockStyle.Fill,
-            TextAlign = HorizontalAlignment.Right,
-            Margin = new Padding(4, 6, 10, 4)
-        };
-
-        _connectButton = new Button
+        _connectButton = new RoundedButton
         {
             Text = "Подключиться",
+            Kind = ButtonKind.Primary,
             Dock = DockStyle.Fill,
-            Height = 30,
-            Margin = new Padding(4, 4, 4, 4)
+            Margin = new Padding(0),
+            Font = new Font("Segoe UI", 10.5F, FontStyle.Bold)
         };
         _connectButton.Click += (_, _) =>
         {
@@ -222,424 +492,170 @@ public sealed class MainForm : Form
             }
         };
 
-        _checkUsbButton = new Button
-        {
-            Text = "Проверить USB",
-            Dock = DockStyle.Fill,
-            Height = 30,
-            Margin = new Padding(4, 4, 4, 4),
-            Visible = false
-        };
-        _checkUsbButton.Click += (_, _) => CheckUsb();
+        _buttonRow.Controls.Add(_pauseButton, 0, 0);
+        _buttonRow.Controls.Add(_connectButton, 1, 0);
+        _buttonRow.SetColumnSpan(_connectButton, 2);
 
-        Add(grid, _ipLabel, 0, 0);
-        Add(grid, _ipBox, 1, 0);
-        Add(grid, _usbInfoLabel, 1, 0, 3);
-        Add(grid, MakeLabel("Транспорт:"), 2, 0);
-        Add(grid, _transportBox, 3, 0);
-        Add(grid, MakeLabel("Порт:"), 4, 0);
-        Add(grid, _portBox, 5, 0);
-        Add(grid, _connectButton, 6, 0);
-        Add(grid, _checkUsbButton, 7, 0);
-
-        _transportHint = new Label
+        var meterRow = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            AutoSize = false,
-            Height = 34,
-            ForeColor = Color.FromArgb(96, 105, 118),
-            Margin = new Padding(6, 4, 6, 2),
-            TextAlign = ContentAlignment.MiddleLeft
+            ColumnCount = 2,
+            RowCount = 1,
+            Margin = new Padding(0, 6, 0, 0),
+            BackColor = Theme.Background
         };
-        Add(grid, _transportHint, 0, 1, 8);
-        Add(grid, _autoDiscoverBox, 0, 2, 8);
+        meterRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        meterRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58f));
 
-        return NewGroup("1. Подключение", grid);
-    }
-
-    /// <summary>Нижняя строка окна: автозапуск в правом углу.</summary>
-    private Control BuildBottomBar()
-    {
-        _autostartCheck = new CheckBox
-        {
-            Text = "Автозапуск при входе в Windows",
-            AutoSize = true,
-            Margin = new Padding(6, 5, 6, 3)
-        };
-        _autostartCheck.Checked = AutoStart.IsEnabled();
-        _autostartCheck.CheckedChanged += (_, _) =>
-        {
-            if (_updatingAutostart)
-            {
-                return;
-            }
-
-            ApplyAutostart(_autostartCheck.Checked);
-        };
-
-        var bar = new FlowLayoutPanel
+        _meter = new LevelMeterControl
         {
             Dock = DockStyle.Fill,
-            FlowDirection = FlowDirection.RightToLeft,
-            WrapContents = false,
-            AutoSize = true,
-            Margin = new Padding(0, 2, 0, 0)
+            Margin = new Padding(0, 0, 10, 0)
         };
-        bar.Controls.Add(_autostartCheck);
-        return bar;
-    }
-
-    private GroupBox BuildAudioGroup()
-    {
-        var grid = NewGrid(
-            (SizeType.AutoSize, 0f),
-            (SizeType.Percent, 100f),
-            (SizeType.AutoSize, 0f),
-            (SizeType.Absolute, 100f),
-            (SizeType.AutoSize, 0f),
-            (SizeType.Absolute, 150f));
-        grid.RowCount = 3;
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-        _deviceBox = new ComboBox
-        {
-            Dock = DockStyle.Fill,
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            Margin = new Padding(4, 6, 10, 4),
-            DropDownWidth = 520
-        };
-        _deviceBox.SelectedIndexChanged += (_, _) => DeviceSelectionChanged();
-
-        _refreshDevicesButton = new Button
-        {
-            Text = "Обновить список",
-            Dock = DockStyle.Fill,
-            Height = 30,
-            Margin = new Padding(4, 4, 4, 4)
-        };
-        _refreshDevicesButton.Click += (_, _) => RefreshDevices(logWarning: true);
-
-        _rateBox = new ComboBox
-        {
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            Width = 120,
-            Margin = new Padding(4, 6, 10, 4)
-        };
-        _rateBox.Items.AddRange(new object[] { "48000", "44100", "16000" });
-
-        _bufferBox = new NumericUpDown
-        {
-            Minimum = 20,
-            Maximum = 1000,
-            Increment = 10,
-            Value = 120,
-            Width = 90,
-            TextAlign = HorizontalAlignment.Right,
-            Margin = new Padding(4, 6, 10, 4)
-        };
-
-        _cableHint = new Label
-        {
-            Dock = DockStyle.Fill,
-            AutoSize = false,
-            Height = 32,
-            ForeColor = Color.FromArgb(96, 105, 118),
-            Margin = new Padding(6, 4, 6, 2),
-            TextAlign = ContentAlignment.MiddleLeft
-        };
-
-        _cableLink = new LinkLabel
-        {
-            Text = "VB-CABLE",
-            AutoSize = false,
-            Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.MiddleRight,
-            Margin = new Padding(6, 6, 6, 2)
-        };
-        _cableLink.LinkClicked += (_, _) => OpenUrl(VbCableUrl);
-
-        Add(grid, MakeLabel("Устройство вывода:"), 0, 0);
-        Add(grid, _deviceBox, 1, 0, 4);
-        Add(grid, _refreshDevicesButton, 5, 0);
-        Add(grid, MakeLabel("Частота, Гц:"), 0, 1);
-        Add(grid, _rateBox, 1, 1);
-        Add(grid, MakeLabel("Буфер, мс:"), 2, 1);
-        Add(grid, _bufferBox, 3, 1);
-        Add(grid, _cableHint, 0, 2, 5);
-        Add(grid, _cableLink, 5, 2);
-
-        return NewGroup("2. Аудиовыход (для виртуального микрофона выберите CABLE Input)", grid);
-    }
-
-    private GroupBox BuildReceiverGroup()
-    {
-        var grid = NewGrid(
-            (SizeType.Absolute, 165f),
-            (SizeType.Percent, 100f),
-            (SizeType.Absolute, 80f));
-        grid.RowCount = 3;
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-        _startStopButton = new Button
-        {
-            Text = "Старт",
-            Dock = DockStyle.Fill,
-            Height = 44,
-            Margin = new Padding(4, 4, 8, 4),
-            Font = new Font("Segoe UI", 10F, FontStyle.Bold)
-        };
-        _startStopButton.Click += (_, _) => ToggleAudio();
-
-        _meter = new LevelMeterControl { Dock = DockStyle.Fill };
 
         _levelLabel = new Label
         {
-            Dock = DockStyle.Fill,
             Text = "—",
-            TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(64, 72, 84),
-            Margin = new Padding(4, 6, 4, 4)
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleRight,
+            Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+            ForeColor = Theme.TextSecondary,
+            BackColor = Theme.Background,
+            Margin = new Padding(0)
         };
+
+        meterRow.Controls.Add(_meter, 0, 0);
+        meterRow.Controls.Add(_levelLabel, 1, 0);
 
         _statsLabel = new Label
         {
+            Text = "Пакеты: 0   Потери: 0   Буфер: 0 мс",
             Dock = DockStyle.Fill,
             AutoSize = false,
-            Height = 22,
-            Text = "Пакеты: 0   Потери: 0   Буфер: 0 мс",
-            ForeColor = Color.FromArgb(96, 105, 118),
             AutoEllipsis = true,
             TextAlign = ContentAlignment.MiddleLeft,
-            Margin = new Padding(6, 2, 6, 2)
+            ForeColor = Theme.TextMuted,
+            BackColor = Theme.Background,
+            Font = new Font("Segoe UI", 8.5F),
+            Margin = new Padding(0, 4, 0, 0)
         };
 
         _statusLabel = new Label
         {
+            Text = "Отключено. Нажмите «Подключиться».",
             Dock = DockStyle.Fill,
             AutoSize = false,
-            Height = 26,
-            Text = "Отключено. Нажмите «Подключиться» — телефон найдётся автоматически.",
-            Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-            ForeColor = StatusGray,
-            TextAlign = ContentAlignment.MiddleLeft,
-            Margin = new Padding(6, 2, 6, 4)
+            AutoEllipsis = true,
+            TextAlign = ContentAlignment.TopLeft,
+            ForeColor = Theme.TextSecondary,
+            BackColor = Theme.Background,
+            Font = new Font("Segoe UI", 8.5F),
+            Margin = new Padding(0, 4, 0, 0)
         };
 
-        Add(grid, _startStopButton, 0, 0);
-        Add(grid, _meter, 1, 0);
-        Add(grid, _levelLabel, 2, 0);
-        Add(grid, _statsLabel, 0, 1, 3);
-        Add(grid, _statusLabel, 0, 2, 3);
-
-        return NewGroup("3. Приём аудио", grid);
+        panel.Controls.Add(_buttonRow, 0, 0);
+        panel.Controls.Add(meterRow, 0, 1);
+        panel.Controls.Add(_statsLabel, 0, 2);
+        panel.Controls.Add(_statusLabel, 0, 3);
+        return panel;
     }
 
-    private GroupBox BuildLogGroup()
+    private Control BuildFooter()
     {
-        var grid = new TableLayoutPanel
+        var footer = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            RowCount = 2,
-            Padding = new Padding(2)
-        };
-        grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-        grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-        _logBox = new RichTextBox
-        {
-            Dock = DockStyle.Fill,
-            ReadOnly = true,
-            BorderStyle = BorderStyle.FixedSingle,
-            Font = new Font("Consolas", 9F),
-            BackColor = Color.White,
-            ForeColor = Color.FromArgb(40, 45, 52),
-            WordWrap = false,
-            ScrollBars = RichTextBoxScrollBars.Vertical,
-            DetectUrls = false,
-            HideSelection = false,
-            Margin = new Padding(2, 2, 2, 4)
-        };
-
-        var bottom = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 3,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 4,
             RowCount = 1,
-            AutoSize = true
+            Margin = new Padding(0, 8, 0, 0),
+            BackColor = Theme.Background
         };
-        bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-        bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140f));
-        bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110f));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-        _logPathLabel = new Label
-        {
-            Dock = DockStyle.Fill,
-            AutoEllipsis = true,
-            TextAlign = ContentAlignment.MiddleLeft,
-            ForeColor = Color.FromArgb(120, 128, 140),
-            Margin = new Padding(6, 2, 6, 2)
-        };
+        _settingsLink = Theme.MakeLink("Настройки", (_, _) => OpenSettings());
 
-        var saveButton = new Button
-        {
-            Text = "Сохранить логи",
-            Dock = DockStyle.Fill,
-            Height = 28,
-            Margin = new Padding(4, 2, 4, 2)
-        };
-        saveButton.Click += (_, _) => SaveLogs();
+        var logLink = Theme.MakeLink("Журнал", (_, _) => OpenLog());
+        logLink.Margin = new Padding(18, 0, 0, 0);
 
-        var clearButton = new Button
-        {
-            Text = "Очистить",
-            Dock = DockStyle.Fill,
-            Height = 28,
-            Margin = new Padding(4, 2, 4, 2)
-        };
-        clearButton.Click += (_, _) => _logBox.Clear();
+        var hideLink = Theme.MakeLink("Свернуть в трей", (_, _) => HideToTray());
+        hideLink.Anchor = AnchorStyles.Right;
 
-        bottom.Controls.Add(_logPathLabel, 0, 0);
-        bottom.Controls.Add(saveButton, 1, 0);
-        bottom.Controls.Add(clearButton, 2, 0);
-
-        grid.Controls.Add(_logBox, 0, 0);
-        grid.Controls.Add(bottom, 0, 1);
-
-        var group = new GroupBox
-        {
-            Text = "4. Журнал",
-            Dock = DockStyle.Fill,
-            Padding = new Padding(8, 6, 8, 6),
-            Margin = new Padding(0, 0, 0, 2)
-        };
-        group.Controls.Add(grid);
-        _logPathLabel.Text = _log.LogFilePath is null
-            ? "Файловый журнал недоступен"
-            : "Журнал: " + _log.LogFilePath;
-        return group;
+        footer.Controls.Add(_settingsLink, 0, 0);
+        footer.Controls.Add(logLink, 1, 0);
+        footer.Controls.Add(hideLink, 3, 0);
+        return footer;
     }
 
     private void ApplySettingsToUi()
     {
         _ipBox.Text = _settings.PhoneIp;
         _autoDiscoverBox.Checked = _settings.AutoDiscover;
-        _transportBox.SelectedIndex = _settings.Transport == TransportKind.Usb ? 1 : 0;
-        _portBox.Value = Math.Clamp(_settings.Port, (int)_portBox.Minimum, (int)_portBox.Maximum);
-        _rateBox.SelectedItem = _settings.SampleRate.ToString();
-        if (_rateBox.SelectedIndex < 0)
-        {
-            _rateBox.SelectedIndex = 0;
-        }
-
-        _bufferBox.Value = Math.Clamp(
-            _settings.BufferMilliseconds,
-            (int)_bufferBox.Minimum,
-            (int)_bufferBox.Maximum);
+        _transportTabs.SelectedIndex = _settings.Transport == TransportKind.Usb ? 1 : 0;
 
         UpdateAutoDiscoverUi();
-        UpdateTransportHint();
         UpdateTransportUi();
     }
 
-    /// <summary>Автопоиск включён — поле IP не нужно и блокируется.</summary>
+    /// <summary>Автопоиск включён — поле IP не нужно и скрыто.</summary>
     private void UpdateAutoDiscoverUi()
     {
         bool connected = _engine is not null;
+        bool usb = _transportTabs.SelectedIndex == 1;
         bool automatic = _autoDiscoverBox.Checked;
 
-        _ipBox.Enabled = !connected && !automatic;
-        _ipBox.PlaceholderText = automatic
-            ? "не требуется — найдём автоматически"
-            : "192.168.1.100";
+        _ipRow.Visible = !usb && !automatic;
+        _ipBox.Enabled = !connected && !usb && !automatic;
+        _ipBox.PlaceholderText = automatic ? "не требуется" : "192.168.1.100";
     }
 
-    /// <summary>Wi-Fi показывает IP, USB (ADB) — подсказку и кнопку проверки.</summary>
+    /// <summary>Wi-Fi показывает автопоиск и IP, USB (ADB) — подсказку и проверку.</summary>
     private void UpdateTransportUi()
     {
-        bool usb = _transportBox.SelectedIndex == 1;
+        bool usb = _transportTabs.SelectedIndex == 1;
         bool connected = _engine is not null;
 
-        _ipLabel.Visible = !usb;
-        _ipBox.Visible = !usb;
-        _usbInfoLabel.Visible = usb;
-        _autoDiscoverBox.Visible = !usb;
-        _checkUsbButton.Visible = usb;
+        _wifiCard.Visible = !usb;
+        _usbCard.Visible = usb;
+        _transportTabs.Enabled = !connected;
         _checkUsbButton.Enabled = usb && !connected && !_usbBusy;
 
-        if (usb)
-        {
-            _ipBox.Enabled = false;
-        }
-        else
-        {
-            UpdateAutoDiscoverUi();
-        }
-    }
+        UpdateAutoDiscoverUi();
 
-    private void UpdateTransportHint()
-    {
-        if (_transportBox.SelectedIndex == 1)
+        if (!connected && !_usbBusy)
         {
-            _transportHint.Text =
-                "USB (ADB): включите на телефоне «Отладка по USB», подключите кабель и нажмите «Старт» " +
-                "в приложении. IP, USB-модем и ipconfig не нужны — ПК создаст проброс через adb.";
-        }
-        else
-        {
-            _transportHint.Text =
-                "Wi-Fi: ПК и телефон должны быть в одной сети. IP вводить не нужно — телефон найдётся " +
-                "автоматически. Если сеть блокирует broadcast, снимите «Автопоиск» и введите IP вручную.";
+            SetStatus(
+                usb
+                    ? "USB: включите «Отладка по USB» и нажмите «Подключиться»."
+                    : "Нажмите «Подключиться» — телефон найдётся автоматически.",
+                "Отключено",
+                Theme.Red,
+                Theme.TextSecondary);
         }
     }
 
     private void RefreshDevices(bool logWarning)
     {
-        string? preferredId = (_deviceBox.SelectedItem as AudioDeviceInfo)?.Id ?? _settings.OutputDeviceId;
+        string? preferredId = _deviceBox.SelectedDevice?.Id ?? _settings.OutputDeviceId;
         IReadOnlyList<AudioDeviceInfo> devices = AudioDeviceEnumerator.GetRenderDevices(_log);
 
-        _deviceBox.BeginUpdate();
-        _deviceBox.Items.Clear();
-        foreach (AudioDeviceInfo device in devices)
-        {
-            _deviceBox.Items.Add(device);
-        }
-        _deviceBox.EndUpdate();
-
-        AudioDeviceInfo? toSelect = null;
-        if (!string.IsNullOrWhiteSpace(preferredId))
-        {
-            toSelect = devices.FirstOrDefault(d => string.Equals(d.Id, preferredId, StringComparison.Ordinal));
-        }
-
-        toSelect ??= devices.FirstOrDefault(d => d.IsVirtualCable);
-        if (toSelect is not null)
-        {
-            _deviceBox.SelectedItem = toSelect;
-        }
-        else if (devices.Count > 0)
-        {
-            _deviceBox.SelectedIndex = 0;
-        }
+        _deviceBox.SetDevices(devices, preferredId);
 
         bool hasCable = devices.Any(d => d.IsVirtualCable);
         if (hasCable)
         {
-            _cableHint.Text =
-                "VB-CABLE найден. В Discord/Zoom/OBS выберите микрофон «CABLE Output (VB-Audio Virtual Cable)».";
-            _cableHint.ForeColor = Color.FromArgb(35, 110, 60);
-            _cableLink.Text = "Инструкция";
+            _cableHint.Text = "VB-CABLE найден — выберите «CABLE Output» в программе.";
+            _cableHint.ForeColor = Theme.Green;
+            _cableLink.Text = "Справка";
         }
         else
         {
-            _cableHint.Text =
-                "VB-CABLE не найден: звук пойдёт в выбранные динамики, а не в микрофон. Установите VB-CABLE.";
-            _cableHint.ForeColor = Color.FromArgb(180, 95, 20);
+            _cableHint.Text = "VB-CABLE не найден — звук пойдёт в динамики.";
+            _cableHint.ForeColor = Theme.Yellow;
             _cableLink.Text = "Скачать";
         }
 
@@ -656,7 +672,7 @@ public sealed class MainForm : Form
 
     private void DeviceSelectionChanged()
     {
-        if (_deviceBox.SelectedItem is AudioDeviceInfo device)
+        if (_deviceBox.SelectedDevice is AudioDeviceInfo device)
         {
             _settings.OutputDeviceId = device.Id;
             _settings.OutputDeviceName = device.Name;
@@ -670,7 +686,7 @@ public sealed class MainForm : Form
             return;
         }
 
-        if (_transportBox.SelectedIndex == 1)
+        if (_transportTabs.SelectedIndex == 1)
         {
             _ = ConnectUsbAsync();
             return;
@@ -679,7 +695,7 @@ public sealed class MainForm : Form
         if (!TryBuildOptions(out ReceiverOptions? options, out string error))
         {
             _log.Warn(error);
-            MessageBox.Show(this, error, "SiB Mic", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, error, "SiB-Mic", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -716,7 +732,7 @@ public sealed class MainForm : Form
             MessageBox.Show(
                 this,
                 DescribeException(ex),
-                "SiB Mic — ошибка подключения",
+                "SiB-Mic — ошибка подключения",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
         }
@@ -746,7 +762,7 @@ public sealed class MainForm : Form
         _usbBusy = true;
         _connectButton.Enabled = false;
         _connectButton.Text = "Поиск…";
-        SetStatusText("USB: запуск ADB…", StatusOrange);
+        SetStatus("USB: запуск ADB…", "Поиск", Theme.Yellow);
 
         try
         {
@@ -755,17 +771,17 @@ public sealed class MainForm : Form
             if (_adb.FindAdb() is null)
             {
                 const string text =
-                    "ADB не найден. Положите platform-tools\\adb.exe рядом с программой. " +
-                    "Скачать: developer.android.com/tools/releases/platform-tools";
+                    "ADB не найден. Переустановите SiB-Mic (ADB входит в установщик) " +
+                    "или положите platform-tools\\adb.exe рядом с программой.";
                 _log.Error(text);
-                MessageBox.Show(this, text, "SiB Mic — USB", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                SetStatusText("USB: ADB не найден.", StatusRed);
+                MessageBox.Show(this, text, "SiB-Mic — USB", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SetStatus("USB: ADB не найден.", "Ошибка", Theme.Red);
                 return;
             }
 
             if (!await Task.Run(_adb.StartServer))
             {
-                SetStatusText("USB: не удалось запустить ADB-сервер. Смотрите журнал.", StatusRed);
+                SetStatus("USB: не удалось запустить ADB-сервер. Смотрите журнал.", "Ошибка", Theme.Red);
                 return;
             }
 
@@ -781,11 +797,12 @@ public sealed class MainForm : Form
                 bool unauthorized = devices.Any(d =>
                     string.Equals(d.State, "unauthorized", StringComparison.OrdinalIgnoreCase));
 
-                SetStatusText(
+                SetStatus(
                     unauthorized
-                        ? "USB: подтвердите RSA-ключ на телефоне (диалог на экране телефона)."
-                        : "USB: устройство не найдено. Включите «Отладка по USB» и подключите кабель.",
-                    StatusOrange);
+                        ? "USB: подтвердите RSA-ключ в диалоге на телефоне."
+                        : "USB: телефон не найден. Включите «Отладка по USB» и подключите кабель.",
+                    "Ожидание",
+                    Theme.Yellow);
 
                 await Task.Delay(2000);
             }
@@ -796,24 +813,24 @@ public sealed class MainForm : Form
 
             if (!string.Equals(readyDevice.State, "device", StringComparison.OrdinalIgnoreCase))
             {
-                SetStatusText("USB: телефон не найден или доступ не подтверждён.", StatusRed);
+                SetStatus("USB: телефон не найден или доступ не подтверждён.", "Ошибка", Theme.Red);
                 return;
             }
 
             _adb.Serial = readyDevice.Serial;
 
-            int port = (int)_portBox.Value;
+            int port = _settings.Port;
             if (!await Task.Run(() => _adb.Forward(port)))
             {
-                SetStatusText("USB: не удалось создать проброс порта. Смотрите журнал.", StatusRed);
+                SetStatus("USB: не удалось создать проброс порта. Смотрите журнал.", "Ошибка", Theme.Red);
                 return;
             }
 
             _usbForwardPort = port;
 
-            if (_deviceBox.SelectedItem is not AudioDeviceInfo device)
+            if (_deviceBox.SelectedDevice is not AudioDeviceInfo device)
             {
-                MessageBox.Show(this, "Выберите устройство вывода.", "SiB Mic",
+                MessageBox.Show(this, "Выберите устройство вывода.", "SiB-Mic",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 RemoveUsbForward();
                 return;
@@ -824,18 +841,13 @@ public sealed class MainForm : Form
                 _log.Warn("Выбрано обычное устройство воспроизведения: звук будет слышен в динамиках, а не в микрофоне.");
             }
 
-            if (!int.TryParse(_rateBox.Text, out int sampleRate))
-            {
-                sampleRate = 48000;
-            }
-
             var options = new ReceiverOptions
             {
                 Port = port,
                 UseTcp = true,
                 ExpectedSourceIp = null,
-                SampleRate = sampleRate,
-                BufferMilliseconds = (int)_bufferBox.Value,
+                SampleRate = _settings.SampleRate,
+                BufferMilliseconds = _settings.BufferMilliseconds,
                 OutputDeviceId = device.Id
             };
 
@@ -855,30 +867,38 @@ public sealed class MainForm : Form
         }
     }
 
-    /// <summary>Кнопка «Проверить USB»: запускает adb и печатает список устройств в журнал.</summary>
+    /// <summary>Кнопка «Проверить ADB»: запускает adb и печатает список устройств в журнал.</summary>
     private void CheckUsb()
     {
         _adb ??= new AdbManager(_log);
-        SetStatusText("USB: проверка ADB…", StatusOrange);
+        SetStatus("USB: проверка ADB…", "Проверка", Theme.Yellow);
 
         _ = Task.Run(() =>
         {
             if (_adb.FindAdb() is null)
             {
-                _uiActions.Enqueue(() => SetStatusText("USB: ADB не найден.", StatusRed));
+                _uiActions.Enqueue(() => SetStatus("USB: ADB не найден.", "Ошибка", Theme.Red));
                 return;
             }
 
             _adb.StartServer();
             _adb.ListDevices();
-            _uiActions.Enqueue(() => SetStatusText("USB: проверка выполнена, результат в журнале.", StatusOrange));
+            _uiActions.Enqueue(() => SetStatus(
+                "USB: проверка выполнена, результат в журнале.",
+                "Готово",
+                Theme.TextSecondary));
         });
     }
 
-    private void SetStatusText(string text, Color color)
+    private void SetStatus(string text, string pill, Color color, Color? textColor = null)
     {
         _statusLabel.Text = text;
-        _statusLabel.ForeColor = color;
+        _statusLabel.ForeColor = textColor ?? (color == Theme.TextSecondary ? Theme.TextSecondary : color);
+        _statusToolTip.SetToolTip(_statusLabel, text);
+
+        _statusDot.ForeColor = color;
+        _statusPill.Text = pill;
+        _statusPill.ForeColor = color;
     }
 
     private void RemoveUsbForward()
@@ -912,12 +932,12 @@ public sealed class MainForm : Form
                 parsed.AddressFamily != AddressFamily.InterNetwork)
             {
                 error = "Введите корректный IPv4-адрес телефона, например 192.168.1.50.\n" +
-                        "Либо включите «Автопоиск телефона», чтобы не вводить IP вручную.";
+                        "Либо включите «Найти телефон автоматически».";
                 return false;
             }
         }
 
-        if (_deviceBox.SelectedItem is not AudioDeviceInfo device)
+        if (_deviceBox.SelectedDevice is not AudioDeviceInfo device)
         {
             error = "Выберите устройство вывода. Для виртуального микрофона это «CABLE Input (VB-Audio Virtual Cable)».";
             return false;
@@ -928,18 +948,13 @@ public sealed class MainForm : Form
             _log.Warn("Выбрано обычное устройство воспроизведения: звук будет слышен в динамиках, а не в микрофоне.");
         }
 
-        if (!int.TryParse(_rateBox.Text, out int sampleRate))
-        {
-            sampleRate = 48000;
-        }
-
         options = new ReceiverOptions
         {
-            Port = (int)_portBox.Value,
+            Port = _settings.Port,
             ExpectedSourceIp = autoDiscover || string.IsNullOrWhiteSpace(ip) || ip == "*" ? null : ip,
             AutoDiscover = autoDiscover,
-            SampleRate = sampleRate,
-            BufferMilliseconds = (int)_bufferBox.Value,
+            SampleRate = _settings.SampleRate,
+            BufferMilliseconds = _settings.BufferMilliseconds,
             OutputDeviceId = device.Id
         };
 
@@ -957,7 +972,12 @@ public sealed class MainForm : Form
         try
         {
             _engine.SetAudioActive(!_engine.IsAudioActive);
-            _startStopButton.Text = _engine.IsAudioActive ? "Стоп" : "Старт";
+            _pauseButton.Text = _engine.IsAudioActive ? "Пауза" : "Продолжить";
+            if (!_engine.IsAudioActive)
+            {
+                _meter.SetLevel(0f);
+                _levelLabel.Text = "—";
+            }
         }
         catch (Exception ex)
         {
@@ -992,51 +1012,64 @@ public sealed class MainForm : Form
     private void SetConnectedUi(bool connected)
     {
         _autoDiscoverBox.Enabled = !connected;
-        _transportBox.Enabled = !connected;
-        _portBox.Enabled = !connected;
-        _rateBox.Enabled = !connected;
-        _bufferBox.Enabled = !connected;
         _deviceBox.Enabled = !connected;
         _refreshDevicesButton.Enabled = !connected;
+        _settingsLink.Enabled = !connected;
+
+        _connectButton.Kind = connected ? ButtonKind.Danger : ButtonKind.Primary;
+        _connectButton.Text = connected ? "Отключиться" : "Подключиться";
+        _connectButton.Invalidate();
+
+        _pauseButton.Visible = connected;
+        _pauseButton.Text = connected && _engine?.IsAudioActive == false ? "Продолжить" : "Пауза";
+        _buttonRow.SetColumnSpan(_connectButton, connected ? 1 : 2);
 
         UpdateTransportUi();
-        UpdateAutoDiscoverUi();
-
-        _connectButton.Text = connected ? "Отключиться" : "Подключиться";
-        _startStopButton.Text = connected ? "Стоп" : "Старт";
-        _statusLabel.ForeColor = StatusGray;
 
         if (!connected)
         {
-            _statusLabel.Text = "Отключено. Нажмите «Подключиться» — телефон найдётся автоматически.";
-            _statsLabel.Text = "Пакеты: 0   Потери: 0   Буфер: 0 мс";
             _meter.SetLevel(0f);
             _levelLabel.Text = "—";
+            _statsLabel.Text = "Пакеты: 0   Потери: 0   Буфер: 0 мс";
+            SetStatus(
+                "Отключено. Нажмите «Подключиться».",
+                "Отключено",
+                Theme.Red,
+                Theme.TextSecondary);
+            UpdateTrayConnected(false);
         }
-    }
-
-    private void OnEngineStatus(EngineStatus status)
-    {
-        _uiActions.Enqueue(() => ApplyEngineStatus(status));
     }
 
     private void ApplyEngineStatus(EngineStatus status)
     {
-        _statusLabel.Text = status.Message;
-        _statusLabel.ForeColor = status.State switch
+        string pill = status.State switch
         {
-            EngineState.Receiving => StatusGreen,
-            EngineState.Listening => StatusOrange,
-            EngineState.NoSignal => StatusRed,
-            EngineState.Paused => StatusGray,
-            EngineState.Faulted => StatusRed,
-            _ => StatusGray
+            EngineState.Receiving => "Подключено",
+            EngineState.Listening => "Ожидание",
+            EngineState.NoSignal => "Нет связи",
+            EngineState.Paused => "Пауза",
+            EngineState.Faulted => "Ошибка",
+            _ => "Отключено"
         };
+
+        Color color = status.State switch
+        {
+            EngineState.Receiving => Theme.Green,
+            EngineState.Listening => Theme.Yellow,
+            EngineState.Paused => Theme.TextSecondary,
+            EngineState.NoSignal => Theme.Red,
+            EngineState.Faulted => Theme.Red,
+            _ => Theme.Red
+        };
+
+        SetStatus(status.Message, pill, color);
 
         if (_engine is not null)
         {
-            _startStopButton.Text = _engine.IsAudioActive ? "Стоп" : "Старт";
+            _pauseButton.Text = _engine.IsAudioActive ? "Пауза" : "Продолжить";
         }
+
+        UpdateTrayConnected(status.State == EngineState.Receiving);
     }
 
     private void OnUiTick()
@@ -1054,7 +1087,12 @@ public sealed class MainForm : Form
             }
         }
 
-        AppendLogEntries();
+        List<LogEntry> entries = _log.Drain();
+        if (entries.Count > 0)
+        {
+            _logForm?.Append(entries);
+        }
+
         _uiTick++;
 
         if (_engine is { } engine)
@@ -1075,75 +1113,66 @@ public sealed class MainForm : Form
         }
     }
 
-    private void AppendLogEntries()
-    {
-        List<LogEntry> entries = _log.Drain();
-        if (entries.Count == 0)
-        {
-            return;
-        }
-
-        _logBox.SuspendLayout();
-        foreach (LogEntry entry in entries)
-        {
-            _logBox.SelectionStart = _logBox.TextLength;
-            _logBox.SelectionLength = 0;
-            _logBox.SelectionColor = entry.Level switch
-            {
-                LogLevel.Error => Color.FromArgb(192, 57, 43),
-                LogLevel.Warning => Color.FromArgb(181, 118, 20),
-                LogLevel.Debug => Color.FromArgb(130, 138, 150),
-                _ => Color.FromArgb(40, 45, 52)
-            };
-
-            string prefix = entry.Level switch
-            {
-                LogLevel.Error => "ОШИБКА",
-                LogLevel.Warning => "ВНИМАНИЕ",
-                LogLevel.Debug => "DEBUG",
-                _ => "ИНФО"
-            };
-
-            _logBox.AppendText(
-                $"{entry.TimestampUtc.ToLocalTime():HH:mm:ss}  {prefix,-8}  {entry.Message}{Environment.NewLine}");
-        }
-
-        if (_logBox.TextLength > 300_000)
-        {
-            _logBox.Clear();
-            _logBox.AppendText("... журнал обрезан, полная история — в файле ..." + Environment.NewLine);
-        }
-
-        _logBox.SelectionStart = _logBox.TextLength;
-        _logBox.ScrollToCaret();
-        _logBox.ResumeLayout();
-    }
-
     private void UpdateStats(ReceiverSnapshot snapshot)
     {
         _statsLabel.Text =
-            $"Пакеты: {snapshot.PacketsReceived:N0} ({snapshot.PacketsPerSecond}/с)   " +
-            $"Потери: {snapshot.LostPackets}   Дубли: {snapshot.DuplicatePackets}   " +
-            $"Опоздавшие: {snapshot.LatePackets}   Чужие IP: {snapshot.ForeignPackets}   " +
-            $"Битые: {snapshot.MalformedPackets}   Буфер: {snapshot.BufferedMilliseconds} мс";
+            $"{snapshot.PacketsPerSecond} пак/с   Пакеты: {snapshot.PacketsReceived:N0}   " +
+            $"Потери: {snapshot.LostPackets}   Буфер: {snapshot.BufferedMilliseconds} мс";
     }
 
     private void SaveSettingsFromUi()
     {
         _settings.PhoneIp = _ipBox.Text.Trim();
         _settings.AutoDiscover = _autoDiscoverBox.Checked;
-        _settings.Transport = _transportBox.SelectedIndex == 1 ? TransportKind.Usb : TransportKind.WiFi;
-        _settings.Port = (int)_portBox.Value;
-        _settings.SampleRate = int.TryParse(_rateBox.Text, out int rate) ? rate : 48000;
-        _settings.BufferMilliseconds = (int)_bufferBox.Value;
+        _settings.Transport = _transportTabs.SelectedIndex == 1 ? TransportKind.Usb : TransportKind.WiFi;
 
-        if (_deviceBox.SelectedItem is AudioDeviceInfo device)
+        if (_deviceBox.SelectedDevice is AudioDeviceInfo device)
         {
             _settings.OutputDeviceId = device.Id;
             _settings.OutputDeviceName = device.Name;
         }
 
         _settingsStore.Save(_settings, _log);
+    }
+
+    private void OpenSettings()
+    {
+        if (_engine is not null)
+        {
+            return;
+        }
+
+        using var dialog = new SettingsForm(
+            _settings.Port,
+            _settings.SampleRate,
+            _settings.BufferMilliseconds);
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        _settings.Port = dialog.Port;
+        _settings.SampleRate = dialog.SampleRate;
+        _settings.BufferMilliseconds = dialog.BufferMilliseconds;
+        SaveSettingsFromUi();
+        _log.Info(
+            $"Настройки: порт {_settings.Port}, {_settings.SampleRate} Гц, " +
+            $"буфер {_settings.BufferMilliseconds} мс.");
+    }
+
+    private void OpenLog()
+    {
+        using var form = new LogForm(_log);
+        _logForm = form;
+        try
+        {
+            form.ShowDialog(this);
+        }
+        finally
+        {
+            _logForm = null;
+        }
     }
 
     private void OpenUrl(string url)
@@ -1174,32 +1203,6 @@ public sealed class MainForm : Form
         };
     }
 
-    private void SaveLogs()
-    {
-        using var dialog = new SaveFileDialog
-        {
-            Title = "Сохранить журнал SiB Mic",
-            Filter = "Текстовый файл (*.txt)|*.txt|Все файлы (*.*)|*.*",
-            FileName = $"sibmic-log-{DateTime.Now:yyyyMMdd-HHmm}.txt"
-        };
-
-        if (dialog.ShowDialog(this) != DialogResult.OK)
-        {
-            return;
-        }
-
-        if (_log.SaveHistory(dialog.FileName))
-        {
-            _log.Info("Журнал сохранён: " + dialog.FileName);
-        }
-        else
-        {
-            _log.Warn("Не удалось сохранить журнал: " + dialog.FileName);
-            MessageBox.Show(this, "Не удалось сохранить журнал.", "SiB Mic",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-    }
-
     private void ApplyAutostart(bool enabled)
     {
         bool ok = AutoStart.SetEnabled(enabled);
@@ -1215,7 +1218,6 @@ public sealed class MainForm : Form
         _updatingAutostart = true;
         try
         {
-            _autostartCheck.Checked = enabled;
             if (_trayAutostartItem is not null)
             {
                 _trayAutostartItem.Checked = enabled;
@@ -1230,37 +1232,34 @@ public sealed class MainForm : Form
     /// <summary>Иконка в системном трее и её меню.</summary>
     private void InitializeTray()
     {
-        Icon icon;
-        try
-        {
-            icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application;
-        }
-        catch
-        {
-            icon = SystemIcons.Application;
-        }
+        _trayRed ??= MicIcons.CreateTrayIcon(Theme.TrayRed);
+        _trayGreen ??= MicIcons.CreateTrayIcon(Theme.TrayGreen);
 
         _trayIcon = new NotifyIcon
         {
-            Icon = icon,
-            Text = "SiB Mic — микрофон для ПК",
+            Icon = _trayRed,
+            Text = "SiB-Mic — нет подключения",
             Visible = true
         };
 
-        var menu = new ContextMenuStrip();
-        menu.Items.Add(new ToolStripMenuItem("Показать SiB Mic", null, (_, _) => ShowFromTray()));
+        ContextMenuStrip menu = Theme.CreateDarkMenu();
+        menu.Items.Add(Theme.CreateMenuItem("Показать SiB-Mic", (_, _) => ShowFromTray()));
         menu.Items.Add(new ToolStripSeparator());
 
-        _trayAutostartItem = new ToolStripMenuItem("Автозапуск")
+        _trayAutostartItem = Theme.CreateMenuItem("Автозапуск при входе в Windows");
+        _trayAutostartItem.CheckOnClick = true;
+        _trayAutostartItem.Checked = AutoStart.IsEnabled();
+        _trayAutostartItem.Click += (_, _) =>
         {
-            CheckOnClick = true,
-            Checked = AutoStart.IsEnabled()
+            if (!_updatingAutostart)
+            {
+                ApplyAutostart(_trayAutostartItem.Checked);
+            }
         };
-        _trayAutostartItem.Click += (_, _) => ApplyAutostart(_trayAutostartItem.Checked);
         menu.Items.Add(_trayAutostartItem);
 
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Выход", null, (_, _) => ExitApplication()));
+        menu.Items.Add(Theme.CreateMenuItem("Выход", (_, _) => ExitApplication()));
 
         _trayIcon.ContextMenuStrip = menu;
         _trayIcon.MouseClick += (_, e) =>
@@ -1274,6 +1273,23 @@ public sealed class MainForm : Form
         _trayIcon.BalloonTipClicked += (_, _) => ShowFromTray();
     }
 
+    private void UpdateTrayConnected(bool connected)
+    {
+        if (_trayIcon is null || _trayRed is null || _trayGreen is null)
+        {
+            return;
+        }
+
+        if (_trayConnected == connected)
+        {
+            return;
+        }
+
+        _trayConnected = connected;
+        _trayIcon.Icon = connected ? _trayGreen : _trayRed;
+        _trayIcon.Text = connected ? "SiB-Mic — подключено" : "SiB-Mic — нет подключения";
+    }
+
     private void ShowFromTray()
     {
         Show();
@@ -1281,6 +1297,34 @@ public sealed class MainForm : Form
         Activate();
         TopMost = true;
         TopMost = false;
+    }
+
+    private void HideToTray()
+    {
+        Hide();
+        ShowTrayHint();
+    }
+
+    private void ShowTrayHint()
+    {
+        if (_trayHintShown || _trayIcon is null)
+        {
+            return;
+        }
+
+        _trayHintShown = true;
+        try
+        {
+            _trayIcon.ShowBalloonTip(
+                4000,
+                "SiB-Mic",
+                "Программа свёрнута в трей. Микрофон продолжает работать.",
+                ToolTipIcon.Info);
+        }
+        catch
+        {
+            // Всплывающая подсказка не критична.
+        }
     }
 
     /// <summary>
@@ -1308,15 +1352,25 @@ public sealed class MainForm : Form
         Close();
     }
 
-    protected override void OnResize(EventArgs e)
+    protected override void OnShown(EventArgs e)
     {
-        base.OnResize(e);
+        base.OnShown(e);
+        // На некоторых сборках Windows атрибут, выставленный при создании окна,
+        // сбрасывается при первом показе — применяем ещё раз после появления.
+        Theme.ApplyDarkTitleBar(this);
+        BeginInvoke(new Action(() => Theme.ApplyDarkTitleBar(this)));
+    }
 
-        // Сворачивание — в трей, приём звука продолжается.
-        if (WindowState == FormWindowState.Minimized)
-        {
-            Hide();
-        }
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        Theme.ApplyDarkTitleBar(this);
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        Theme.ApplyDarkTitleBar(this);
     }
 
     protected override void WndProc(ref Message m)
@@ -1340,29 +1394,11 @@ public sealed class MainForm : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         // Осознанное решение: крестик только сворачивает в трей, чтобы случайно
-        // не отключить микрофон во время звонка. Alt+F4 и «Выход» в трее — полное завершение.
+        // не отключить микрофон во время звонка. Alt+F4 и «Выход» в трее — полный выход.
         if (!_reallyExit && e.CloseReason == CloseReason.UserClosing)
         {
             e.Cancel = true;
-            Hide();
-
-            if (!_trayHintShown && _trayIcon is not null)
-            {
-                _trayHintShown = true;
-                try
-                {
-                    _trayIcon.ShowBalloonTip(
-                        4000,
-                        "SiB Mic",
-                        "SiB Mic свёрнут в трей. Микрофон продолжает работать.",
-                        ToolTipIcon.Info);
-                }
-                catch
-                {
-                    // Всплывающая подсказка не критична.
-                }
-            }
-
+            HideToTray();
             return;
         }
 
@@ -1398,60 +1434,13 @@ public sealed class MainForm : Form
         _log.Dispose();
 
         base.OnFormClosing(e);
-    }
 
-    private static TableLayoutPanel NewGrid(params (SizeType Type, float Width)[] columns)
-    {
-        var grid = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            ColumnCount = columns.Length,
-            RowCount = 1,
-            Padding = new Padding(2, 2, 2, 2)
-        };
-
-        grid.ColumnStyles.Clear();
-        foreach ((SizeType type, float width) in columns)
-        {
-            grid.ColumnStyles.Add(new ColumnStyle(type, width));
-        }
-
-        return grid;
-    }
-
-    private static Label MakeLabel(string text) => new()
-    {
-        Text = text,
-        AutoSize = true,
-        Anchor = AnchorStyles.Left,
-        Margin = new Padding(6, 8, 6, 6)
-    };
-
-    private static void Add(TableLayoutPanel grid, Control control, int column, int row, int columnSpan = 1)
-    {
-        grid.Controls.Add(control, column, row);
-        if (columnSpan > 1)
-        {
-            grid.SetColumnSpan(control, columnSpan);
-        }
-    }
-
-    private static GroupBox NewGroup(string title, Control content)
-    {
-        var group = new GroupBox
-        {
-            Text = title,
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Padding = new Padding(10, 6, 10, 8),
-            Margin = new Padding(0, 0, 0, 8)
-        };
-
-        content.Dock = DockStyle.Fill;
-        group.Controls.Add(content);
-        return group;
+        Icon = null;
+        _appIcon?.Dispose();
+        _appIcon = null;
+        _trayRed?.Dispose();
+        _trayRed = null;
+        _trayGreen?.Dispose();
+        _trayGreen = null;
     }
 }

@@ -13,7 +13,9 @@ public sealed class AudioLevelMeter
         for (int i = 0; i + 1 < pcm16.Length; i += 2)
         {
             short sample = (short)(pcm16[i] | (pcm16[i + 1] << 8));
-            float value = Math.Abs(sample) / 32768f;
+            // Приводим к int: Math.Abs(short.MinValue) переполняется и бросает исключение
+            // ровно на пике 0 дБ. int.MinValue здесь невозможен, диапазон short.
+            float value = Math.Abs((int)sample) / 32768f;
             if (value > peak)
             {
                 peak = value;

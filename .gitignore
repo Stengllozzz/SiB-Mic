@@ -6,6 +6,9 @@ obj/
 TestResults/
 publish/
 build/
+installer/deps/
+installer/cache/
+installer/Output/
 .gradle/
 .kotlin/
 .idea/

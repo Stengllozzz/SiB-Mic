@@ -1,7 +1,7 @@
 namespace SiBMic.Core.Protocol;
 
 /// <summary>
-/// Константы протокола SiB Mic. Все многобайтовые поля передаются little-endian.
+/// Константы протокола SiB-Mic. Все многобайтовые поля передаются little-endian.
 /// </summary>
 public static class ProtocolConstants
 {

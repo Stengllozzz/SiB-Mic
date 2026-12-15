@@ -3,8 +3,14 @@ namespace SiBMic.App;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
+        // Установщик и деинсталлятор управляют автозапуском этой командой.
+        if (TryHandleAutostartArgument(args))
+        {
+            return;
+        }
+
         ApplicationConfiguration.Initialize();
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => ReportFatal(e.Exception);
@@ -18,6 +24,27 @@ internal static class Program
         {
             ReportFatal(ex);
         }
+    }
+
+    /// <summary>--enable-autostart / --disable-autostart: тихо меняем запись в HKCU\...\Run и выходим.</summary>
+    private static bool TryHandleAutostartArgument(string[] args)
+    {
+        foreach (string arg in args)
+        {
+            if (string.Equals(arg, "--enable-autostart", StringComparison.OrdinalIgnoreCase))
+            {
+                AutoStart.SetEnabled(true);
+                return true;
+            }
+
+            if (string.Equals(arg, "--disable-autostart", StringComparison.OrdinalIgnoreCase))
+            {
+                AutoStart.SetEnabled(false);
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void ReportFatal(Exception? exception)
@@ -41,7 +68,7 @@ internal static class Program
 
         MessageBox.Show(
             "Произошла ошибка:\n\n" + message,
-            "SiB Mic — ошибка",
+            "SiB-Mic — ошибка",
             MessageBoxButtons.OK,
             MessageBoxIcon.Error);
     }

@@ -153,7 +153,7 @@ private fun DrawerContent(
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
             Text(
-                text = "SiB Mic",
+                text = "SiB-Mic",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
@@ -175,7 +175,7 @@ private fun DrawerContent(
         HorizontalDivider(color = DividerColor)
         Spacer(Modifier.height(8.dp))
 
-        DrawerItem("SiB Mic", "О программе", onAbout)
+        DrawerItem("SiB-Mic", "О программе", onAbout)
         DrawerItem("Логи", "События и ошибки", onLogs)
         DrawerItem("Изменить порт", "Порт UDP (Wi-Fi) или TCP (USB)", onPort)
 

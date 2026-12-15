@@ -86,7 +86,7 @@ fun MainScreen(
         containerColor = BackgroundDark,
         topBar = {
             TopAppBar(
-                title = { Text("SiB Mic", fontWeight = FontWeight.SemiBold) },
+                title = { Text("SiB-Mic", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onMenu) {
                         Icon(Icons.Filled.Menu, contentDescription = "Меню", tint = TextPrimary)
@@ -295,7 +295,7 @@ fun MainScreen(
                         text = if (transport == Transport.USB) {
                             "2. Подключите кабель и включите на телефоне «Отладка по USB»."
                         } else {
-                            "2. В ПК-программе SiB Mic нажмите «Подключиться» — телефон найдётся автоматически."
+                            "2. В ПК-программе SiB-Mic нажмите «Подключиться» — телефон найдётся автоматически."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
