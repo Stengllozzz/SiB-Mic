@@ -91,7 +91,9 @@ flowchart LR
    программу в `Program Files`, при необходимости сам устанавливает VB-CABLE, кладёт ADB
    для USB-режима и предлагает включить автозапуск и ярлык на рабочем столе.
    При ручной установке поставьте [VB-CABLE](https://vb-audio.com/Cable/) и перезагрузите ПК,
-   если установщик попросит.
+   если установщик попросит. Во время установки Windows может показать системное окно
+   «Подтвердите установку драйвера» (издатель VB-Audio Software) — нажмите **«Установить»**,
+   это устанавливается виртуальный кабель VB-CABLE.
 2. **Установите `sibmic.apk` на телефон**: скопируйте файл на телефон и откройте (разрешив
    установку из этого источника) или выполните:
    ```powershell
@@ -349,7 +351,9 @@ The .NET 10 SDK is only needed to build the project from source.
 
 1. Download `SiBMic-Setup-1.0.0.exe` and `sibmic.apk` from the
    [latest release](https://github.com/Stengllozzz/SiB-Mic/releases/latest) and run the installer
-   (it installs VB-CABLE and ADB automatically), or install VB-CABLE manually.
+   (it installs VB-CABLE and ADB automatically), or install VB-CABLE manually. If Windows shows
+   a driver confirmation prompt (publisher VB-Audio Software), click **«Установить»** — that is
+   VB-CABLE being installed.
 2. Install `sibmic.apk` on the phone (`adb install -r sibmic.apk` or copy and open it;
    uninstall an older SiB-Mic signed with a different key first).
 3. Run the Windows app and select `CABLE Input (VB-Audio Virtual Cable)`.
@@ -378,3 +382,5 @@ for details (documents are in Russian).
 
 Проект не связан с WO Mic, VB-Audio или Google. `adb` распространяется Google
 по собственной лицензии и в репозиторий не входит.
+VB-CABLE — donationware от VB-Audio Software ([vb-cable.com](https://vb-cable.com/)),
+установщик использует официальный пакет VB-CABLE без изменений; поддержать автора можно на сайте.

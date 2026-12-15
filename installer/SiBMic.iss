@@ -75,7 +75,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 
 [Run]
 ; 1. Тихая установка VB-CABLE (только если его ещё нет).
-Filename: "{tmp}\vbcable\VBCABLE_Setup_x64.exe"; Parameters: "-i -h"; StatusMsg: "Установка виртуального аудиокабеля VB-CABLE…"; Flags: runhidden waituntilterminated; Check: not IsVbCableInstalled
+;    Windows при этом может показать своё окно «Подтвердите установку драйвера» — его скрыть нельзя.
+Filename: "{tmp}\vbcable\VBCABLE_Setup_x64.exe"; Parameters: "-i -h"; StatusMsg: "Установка VB-CABLE… Если Windows покажет окно «Подтвердите установку драйвера» — нажмите «Установить»."; Flags: runhidden waituntilterminated; Check: not IsVbCableInstalled
 ; 2. Автозапуск: программа сама создаёт запись HKCU\...\Run от имени обычного пользователя,
 ;    поэтому она видна в Диспетчере задач → Автозагрузка и работает без прав администратора.
 Filename: "{app}\{#AppExeName}"; Parameters: "--enable-autostart"; StatusMsg: "Включение автозапуска…"; Flags: runhidden waituntilterminated runasoriginaluser; Tasks: autostart
@@ -94,4 +95,15 @@ begin
     RegKeyExists(HKLM64, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{#VbCableUninstallKey}') or
     RegKeyExists(HKLM32, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{#VbCableUninstallKey}') or
     FileExists(ExpandConstant('{commonpf64}\VB\CABLE\VBCABLE_Setup_x64.exe'));
+end;
+
+/// <summary>Предупреждает на странице готовности о системном окне подтверждения драйвера VB-CABLE.</summary>
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = wpReady) and (not IsVbCableInstalled()) then
+  begin
+    WizardForm.ReadyMemo.Text :=
+      'Примечание: во время установки Windows может показать системное окно «Подтвердите установку драйвера» (издатель VB-Audio Software). Нажмите «Установить» — так устанавливается виртуальный аудиокабель VB-CABLE.' + #13#10#13#10 +
+      WizardForm.ReadyMemo.Text;
+  end;
 end;
