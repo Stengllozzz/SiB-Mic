@@ -4,7 +4,7 @@
 ; Все пользовательские строки — на русском языке.
 
 #ifndef AppVersion
-  #define AppVersion "0.2.0"
+  #define AppVersion "1.0.0"
 #endif
 
 #define AppName "SiB-Mic"

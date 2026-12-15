@@ -6,7 +6,6 @@
 
 [![PC build](https://github.com/Stengllozzz/SiB-Mic/actions/workflows/pc-build.yml/badge.svg)](https://github.com/Stengllozzz/SiB-Mic/actions/workflows/pc-build.yml)
 [![Android build](https://github.com/Stengllozzz/SiB-Mic/actions/workflows/android-build.yml/badge.svg)](https://github.com/Stengllozzz/SiB-Mic/actions/workflows/android-build.yml)
-[![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6?logo=windows&logoColor=white)](#требования)
 [![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#требования)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
@@ -76,25 +75,29 @@ flowchart LR
 - USB: кабель, включённая «Отладка по USB» и `adb.exe` из
   [platform-tools](https://developer.android.com/tools/releases/platform-tools)
   (установщик кладёт его в папку программы).
-- Для сборки из исходников — .NET 10 SDK. Готовый self-contained exe и установщик
-  работают без установленного .NET.
+
+> Установленный .NET для работы программы **не нужен**: `SiBMic.exe` в установщике —
+> самодостаточный (self-contained). .NET 10 SDK требуется только для ручной сборки
+> из исходников, см. [Сборка](#сборка).
 
 ## Быстрый старт
 
-Готовых релизов пока нет — соберите приложения из исходников (см. [Сборка](#сборка)).
-Установщик Windows можно собрать скриптом `installer\build.ps1`: он ставит SiB-Mic
-в `Program Files`, при необходимости устанавливает VB-CABLE, кладёт ADB для USB-режима
-и предлагает включить автозапуск и ярлык на рабочем столе.
+Готовые файлы лежат на странице релизов:
+[SiB-Mic 1.0.0](https://github.com/Stengllozzz/SiB-Mic/releases/latest) —
+`SiBMic-Setup-1.0.0.exe` для Windows и `sibmic.apk` для Android.
+Собрать из исходников можно по инструкции в разделе [Сборка](#сборка).
 
-1. **Установите SiB-Mic** (запустите `SiBMic-Setup-*.exe` или соберите установщик сам).
-   Если ставите вручную: установите [VB-CABLE](https://vb-audio.com/Cable/) и перезагрузите ПК,
+1. **Установите SiB-Mic на ПК**: запустите `SiBMic-Setup-1.0.0.exe`. Установщик ставит
+   программу в `Program Files`, при необходимости сам устанавливает VB-CABLE, кладёт ADB
+   для USB-режима и предлагает включить автозапуск и ярлык на рабочем столе.
+   При ручной установке поставьте [VB-CABLE](https://vb-audio.com/Cable/) и перезагрузите ПК,
    если установщик попросит.
-2. **Соберите и установите APK** на телефон:
+2. **Установите `sibmic.apk` на телефон**: скопируйте файл на телефон и откройте (разрешив
+   установку из этого источника) или выполните:
    ```powershell
-   cd android
-   .\gradlew.bat assembleRelease
-   adb install -r app\build\outputs\apk\release\sibmic.apk
+   adb install -r sibmic.apk
    ```
+   Старую версию SiB-Mic с другим ключом подписи нужно предварительно удалить.
 3. **Запустите SiB-Mic на ПК**, в поле «Устройство вывода» выберите
    `CABLE Input (VB-Audio Virtual Cable)`.
 4. **Выберите транспорт** Wi-Fi или USB (ADB) вверху окна.
@@ -145,7 +148,7 @@ ADB не входит в репозиторий: установщик скачи
 
 ### Windows
 
-Нужен .NET 10 SDK.
+Для сборки из исходников нужен .NET 10 SDK (для запуска готового `SiBMic.exe` .NET не требуется).
 
 ```powershell
 dotnet build SiBMic.sln
@@ -339,10 +342,16 @@ other applications then use **CABLE Output** as a microphone.
 - Android: Kotlin, Jetpack Compose, foreground service, wake and Wi-Fi locks.
 - Tests: 18 PC unit tests, 3 Android codec tests, UDP/handshake/TCP self-tests.
 
+No .NET runtime is required to run SiB-Mic: the installer ships a self-contained Windows executable.
+The .NET 10 SDK is only needed to build the project from source.
+
 **Quick start**
 
-1. Run the installer (installs VB-CABLE and ADB automatically), or install VB-CABLE manually.
-2. Build and install the APK: `cd android && gradlew.bat assembleRelease`.
+1. Download `SiBMic-Setup-1.0.0.exe` and `sibmic.apk` from the
+   [latest release](https://github.com/Stengllozzz/SiB-Mic/releases/latest) and run the installer
+   (it installs VB-CABLE and ADB automatically), or install VB-CABLE manually.
+2. Install `sibmic.apk` on the phone (`adb install -r sibmic.apk` or copy and open it;
+   uninstall an older SiB-Mic signed with a different key first).
 3. Run the Windows app and select `CABLE Input (VB-Audio Virtual Cable)`.
 4. Choose Wi-Fi or USB (ADB) on both sides, press **Старт** on the phone and
    **Подключиться** on the PC.
