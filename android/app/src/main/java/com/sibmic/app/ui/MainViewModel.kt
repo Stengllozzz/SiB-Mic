@@ -37,7 +37,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _ip = MutableStateFlow<IpResult?>(null)
     val ip: StateFlow<IpResult?> = _ip.asStateFlow()
 
-    private val _language = MutableStateFlow(settings.language)
+    // Сразу храним эффективный язык: при первом запуске это автоопределение по языку ОС.
+    private val _language = MutableStateFlow(settings.effectiveLanguage)
     val language: StateFlow<String?> = _language.asStateFlow()
 
     val micState = MicStateHolder.state
@@ -92,7 +93,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             it == SettingsRepository.LANG_RU || it == SettingsRepository.LANG_EN
         }
         settings.language = normalized
-        _language.value = normalized
+        _language.value = normalized ?: settings.effectiveLanguage
         MicService.refreshNotification(getApplication())
         LogRepository.log(s(R.string.log_language_changed))
     }

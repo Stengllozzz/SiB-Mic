@@ -60,9 +60,11 @@ fun AppRoot(
     onRequestPermissions: () -> Unit,
 ) {
     val language by viewModel.language.collectAsStateWithLifecycle()
+    // При первом запуске сразу применяем автоопределённый язык до отрисовки экрана.
+    val effectiveLanguage = LocalizedContext.resolveLanguage(language)
     val baseContext = LocalContext.current
-    val localizedContext = remember(language, baseContext) {
-        LocalizedContext.getContext(baseContext, language)
+    val localizedContext = remember(effectiveLanguage, baseContext) {
+        LocalizedContext.getContext(baseContext, effectiveLanguage)
     }
 
     CompositionLocalProvider(LocalContext provides localizedContext) {
@@ -70,7 +72,7 @@ fun AppRoot(
             viewModel = viewModel,
             hasMicPermission = hasMicPermission,
             onRequestPermissions = onRequestPermissions,
-            language = language,
+            language = effectiveLanguage,
             onLanguageChange = viewModel::setLanguage
         )
     }
@@ -82,7 +84,7 @@ private fun AppContent(
     viewModel: MainViewModel,
     hasMicPermission: Boolean,
     onRequestPermissions: () -> Unit,
-    language: String?,
+    language: String,
     onLanguageChange: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -117,7 +119,7 @@ private fun AppContent(
             ) {
                 DrawerContent(
                     version = BuildConfig.VERSION_NAME,
-                    currentLanguage = LocalizedContext.resolveLanguage(language),
+                    currentLanguage = language,
                     onLanguageChange = onLanguageChange,
                     onAbout = {
                         scope.launch { drawerState.close() }
