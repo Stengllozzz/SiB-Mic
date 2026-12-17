@@ -1,0 +1,43 @@
+SiB-Mic turns your Android phone into a microphone for a Windows PC. The phone captures audio from its built-in or connected microphone and streams it to the companion Windows application over Wi-Fi (UDP) or USB (TCP through ADB). On the PC the audio is played into the free VB-CABLE virtual audio device, so Discord, Zoom, OBS, Steam, voice recorders and other applications see it as a regular microphone.
+
+The Android app is the capture side of SiB-Mic. A Windows 10/11 PC with the free SiB-Mic desktop companion and VB-CABLE virtual audio cable is required to receive and use the audio. No cloud service, account or registration is involved; audio goes directly between your phone and your PC on your local network or USB connection.
+
+Features
+
+Two transport modes: Wi-Fi (UDP) and USB (TCP via ADB port forwarding).
+
+Low-latency 48 kHz PCM16 audio capture using Android AudioRecord.
+
+Automatic phone discovery on Wi-Fi: the PC finds the phone on the local network, so there is no need to type an IP address.
+
+Continuous keepalive so the phone keeps streaming while the PC is connected, with a safe pause if the PC stops responding.
+
+Foreground service with WakeLock and Wi-Fi lock to keep audio running while the screen is off.
+
+Configurable UDP port, start and stop control, and live status information.
+
+Built-in log screen for diagnostics.
+
+Dark theme with a simple interface in English and Russian.
+
+No ads, no trackers, no analytics, no proprietary Google services.
+
+Requirements
+
+Android 10 or newer (API 29).
+
+For Wi-Fi mode: the phone and the Windows PC must be on the same network.
+
+For USB mode: a USB cable, enabled USB debugging and ADB on the PC.
+
+The free SiB-Mic Windows companion application and VB-CABLE virtual audio cable on the PC.
+
+How to use
+
+1. Install SiB-Mic on the Windows PC and make sure VB-CABLE is installed.
+2. Choose Wi-Fi or USB (ADB) on both the phone and the PC.
+3. On the phone, select the port (5000 by default) and press Start.
+4. On the PC, connect to the phone. In the PC app select CABLE Input as the playback device.
+5. In Discord, Zoom, OBS or another application, select CABLE Output as the microphone.
+
+SiB-Mic is free and open source software released under the MIT License.

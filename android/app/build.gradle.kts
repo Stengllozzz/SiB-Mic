@@ -75,6 +75,12 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    // Требование F-Droid: не добавлять в APK/AAB зашифрованный блок метаданных зависимостей Google.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 }
 
 // Имя готового файла APK — sibmic.apk (и в debug, и в release).
