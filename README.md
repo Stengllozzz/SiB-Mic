@@ -76,6 +76,9 @@ flowchart LR
 - Windows 10/11 x64.
 - [VB-CABLE](https://vb-audio.com/Cable/) — a free virtual audio cable.
   The SiB-Mic installer installs it automatically if the cable is not present yet.
+  If the installer did not download VB-CABLE automatically, download `VB-Driver.zip` from the
+  **Releases** section, extract it, run `INSTALL-DRIVER.bat` (confirm the Administrator prompt)
+  and reboot your PC.
 - Android 10+ phone (API 29).
 - Wi-Fi: the phone and PC are on the same network.
 - USB: a cable, enabled USB debugging (Отладка по USB) and `adb.exe` from
