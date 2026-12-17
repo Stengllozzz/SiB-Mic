@@ -2,11 +2,140 @@
 <resources>
     <string name="app_name">SiB-Mic</string>
 
-    <string name="notification_channel_name">Передача микрофона</string>
-    <string name="notification_channel_description">Уведомление о работе микрофона и передаче звука на ПК</string>
-    <string name="notification_title">SiB-Mic: микрофон активен</string>
-    <string name="notification_waiting_peer">Ожидание подключения ПК…</string>
-    <string name="notification_waiting">Ожидание пакетов от ПК (%1$s)</string>
-    <string name="notification_sending">Передача звука на %1$s</string>
-    <string name="action_stop">Стоп</string>
+    <string name="language_title">Язык / Language</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_english">English</string>
+    <string name="developer_text">Developed by Stengllozzz • GitHub</string>
+
+    <string name="notification_channel_name">Microphone streaming</string>
+    <string name="notification_channel_description">Notification about microphone operation and audio streaming to PC</string>
+    <string name="notification_title">SiB-Mic: microphone active</string>
+    <string name="notification_preparing">Preparing microphone…</string>
+    <string name="notification_waiting_peer">Waiting for PC connection…</string>
+    <string name="notification_waiting">Waiting for packets from PC (%1$s)</string>
+    <string name="notification_sending">Streaming audio to %1$s</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_start">Start</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_ok">OK</string>
+
+    <string name="drawer_version">version %1$s</string>
+    <string name="drawer_subtitle">Phone microphone for PC</string>
+    <string name="drawer_about_title">SiB-Mic</string>
+    <string name="drawer_about_subtitle">About</string>
+    <string name="logs_title">Logs</string>
+    <string name="drawer_logs_subtitle">Events and errors</string>
+    <string name="port_dialog_title">Change port</string>
+    <string name="drawer_port_subtitle">UDP (Wi-Fi) or TCP (USB) port</string>
+    <string name="drawer_format">PCM 16-bit mono · 48 kHz</string>
+
+    <string name="menu_content_desc">Menu</string>
+    <string name="ip_not_needed">No IP needed</string>
+    <string name="usb_hint">Enable “USB debugging” and confirm the RSA key on the phone. USB tethering is not required.</string>
+    <string name="ip_for_pc">IP address for PC:</string>
+    <string name="ip_copied">IP copied</string>
+    <string name="copy">Copy</string>
+    <string name="no_network">No network</string>
+    <string name="interface_label">Interface: %1$s</string>
+    <string name="connect_wifi">Connect to a Wi-Fi network.</string>
+    <string name="port_label">Port:</string>
+    <string name="transport_section_title">Interface for streaming to PC</string>
+    <string name="transport_usb_desc">USB (ADB): no IP or USB tethering needed. Enable “USB debugging”.</string>
+    <string name="transport_wifi_desc">Wi-Fi: phone and PC on the same network. No need to enter IP — auto-discovery works.</string>
+    <string name="transport_change_stop_hint">To change the interface, press “Stop” first.</string>
+    <string name="refresh_ip">Refresh IP</string>
+    <string name="how_to_connect">How to connect</string>
+    <string name="step_1_usb">1. Press “Start” — the app will open a TCP port for ADB.</string>
+    <string name="step_1_wifi">1. Press “Start” — the app will open a UDP port.</string>
+    <string name="step_2_usb">2. Connect the cable and enable “USB debugging” on the phone.</string>
+    <string name="step_2_wifi">2. In the SiB-Mic PC app, press “Connect” — the phone will be found automatically.</string>
+    <string name="step_3_usb">3. In the PC app, select “USB (ADB)” and press “Connect” — port forwarding will be set up automatically.</string>
+    <string name="step_3_wifi">3. The PC will send a handshake packet, after which the phone will start streaming audio.</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_sending">Streaming · %1$s</string>
+    <string name="status_waiting_peer">Waiting for packets from PC (%1$s)</string>
+    <string name="status_waiting">Waiting for PC: press “Connect” in the PC app</string>
+    <string name="mic_permission_missing_title">No microphone access</string>
+    <string name="mic_permission_missing_desc">Audio streaming is impossible without recording permission.</string>
+    <string name="request_again">Request again</string>
+
+    <string name="back_content_desc">Back</string>
+    <string name="clear">Clear</string>
+    <string name="logs_empty">Log is empty</string>
+
+    <string name="port_dialog_description">The port must match the port in the PC app. Default is 5000.</string>
+    <string name="port_field_label">Port</string>
+    <string name="port_invalid_error">Enter a number from 1 to 65535</string>
+
+    <string name="about_version">Version %1$s</string>
+    <string name="about_description">Streams audio from the phone microphone to a PC over Wi-Fi (UDP) or USB (ADB/TCP). On the PC, the audio goes to the virtual VB-CABLE device and is used as a microphone in Discord, Zoom, OBS, and other apps.</string>
+    <string name="about_format">Format: PCM 16-bit mono, 48 kHz. Default port 5000.</string>
+
+    <string name="permissions_title">Required permissions</string>
+    <string name="permission_audio">Audio recording (microphone)</string>
+    <string name="permission_internet">Internet access</string>
+    <string name="permission_foreground">Background work (foreground service)</string>
+    <string name="permission_notifications">Notifications (Android 13+)</string>
+    <string name="permissions_mic_note">Without microphone access, the app cannot stream audio.</string>
+
+    <string name="log_app_started">App started</string>
+    <string name="log_mic_permission_granted">Microphone permission granted</string>
+    <string name="log_mic_permission_denied">Microphone permission denied — streaming unavailable</string>
+    <string name="log_transport_change_blocked">Cannot change interface while streaming — press “Stop” first</string>
+    <string name="log_port_change_blocked">Cannot change port while streaming — press “Stop” first</string>
+    <string name="log_port_changed">Port changed to %1$d (applies on next start)</string>
+    <string name="log_start_denied_no_permission">Start cancelled: no microphone permission</string>
+    <string name="log_start">Start: %1$s, port %2$d, IP %3$s</string>
+    <string name="ip_not_determined">not determined</string>
+    <string name="log_language_changed">Language changed</string>
+    <string name="log_cleared">Log cleared</string>
+    <string name="log_no_mic_permission_start_cancelled">No microphone permission — start cancelled</string>
+    <string name="error_no_mic_permission">No microphone permission</string>
+    <string name="log_stop_command_received">Received “Stop” command</string>
+    <string name="log_service_started_without_command">Service started without a command — ignoring</string>
+    <string name="log_service_starting">Service starting: %1$s, port %2$d</string>
+    <string name="log_tcp_port_open_failed">Failed to open TCP port %1$d: %2$s</string>
+    <string name="log_udp_port_open_failed">Failed to open UDP port %1$d: %2$s</string>
+    <string name="error_port_unavailable">Port %1$d is busy or unavailable</string>
+    <string name="error_mic_unavailable">Microphone unavailable</string>
+    <string name="log_streaming_stopped">Streaming stopped</string>
+    <string name="log_wakelock_acquired">WakeLock: CPU kept awake while streaming</string>
+    <string name="log_wakelock_failed">Failed to acquire WakeLock: %1$s</string>
+    <string name="log_wifi_lock_acquired">Wi-Fi lock: radio kept active</string>
+    <string name="log_wifi_lock_failed">Failed to acquire Wi-Fi lock: %1$s</string>
+
+    <string name="log_audio_buffer_error">Audio error: failed to determine buffer size (%1$d)</string>
+    <string name="log_record_permission_missing">No microphone permission: %1$s</string>
+    <string name="log_audiorecord_create_failed">Failed to create AudioRecord: %1$s</string>
+    <string name="log_audiorecord_not_initialized">AudioRecord is not initialized (microphone busy?)</string>
+    <string name="log_recording_start_failed">Failed to start recording: %1$s</string>
+    <string name="log_capture_started">Microphone capture started: %1$d Hz, mono, 16-bit, frame %2$d samples</string>
+    <string name="log_audio_read_error">Audio read error: %1$s</string>
+    <string name="log_audiorecord_error">AudioRecord returned error %1$d — capture stopped</string>
+    <string name="log_frame_send_error">Frame send error: %1$s</string>
+    <string name="log_capture_stopped">Microphone capture stopped</string>
+
+    <string name="log_tcp_port_busy">Failed to bind TCP port %1$d</string>
+    <string name="log_tcp_server_open">TCP server open on 0.0.0.0:%1$d, waiting for PC (adb forward)</string>
+    <string name="log_tcp_send_error">TCP send error: %1$s</string>
+    <string name="log_tcp_server_closed">TCP server closed</string>
+    <string name="log_tcp_accept_error">TCP accept error: %1$s</string>
+    <string name="log_tcp_socket_config_failed">Failed to configure TCP socket: %1$s</string>
+    <string name="log_pc_connected_tcp">PC connected via TCP (%1$s)</string>
+    <string name="log_tcp_ping_received">PING received from PC — starting USB audio streaming</string>
+    <string name="log_tcp_receive_error">TCP receive error: %1$s</string>
+    <string name="log_tcp_connection_closed">USB: TCP connection closed, waiting for reconnect</string>
+    <string name="log_tcp_timeout">PC sends no data for %1$d s — streaming paused, connection kept</string>
+
+    <string name="log_udp_port_busy">Failed to bind UDP port %1$d</string>
+    <string name="log_udp_socket_open">UDP socket open on 0.0.0.0:%1$d, waiting for packet from PC</string>
+    <string name="log_udp_receive_error">UDP receive error: %1$s</string>
+    <string name="log_pc_found">PC found: %1$s</string>
+    <string name="log_packet_received">Packet received from PC — starting audio streaming</string>
+    <string name="log_udp_timeout">PC sends no packets for %1$d s — streaming paused, still listening</string>
+    <string name="log_udp_send_error">UDP send error: %1$s</string>
+    <string name="log_udp_socket_closed">UDP socket closed</string>
 </resources>

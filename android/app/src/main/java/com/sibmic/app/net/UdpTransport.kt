@@ -1,7 +1,10 @@
 ﻿package com.sibmic.app.net
 
+import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import com.sibmic.app.R
+import com.sibmic.app.data.LocalizedContext
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetSocketAddress
@@ -17,6 +20,7 @@ import java.net.SocketTimeoutException
  * но сокет продолжает слушать — можно переподключиться.
  */
 class UdpTransport(
+    private val context: Context,
     private val listenPort: Int,
     private val log: (String) -> Unit,
     private val onPeerState: (peer: String?, sending: Boolean) -> Unit,
@@ -44,6 +48,9 @@ class UdpTransport(
     private var sequence = 1
     private val packetBuffer = ByteArray(PacketCodec.HEADER_SIZE + PacketCodec.MAX_PAYLOAD)
 
+    private fun s(id: Int, vararg args: Any): String =
+        LocalizedContext.getContext(context).getString(id, *args)
+
     /** Открывает сокет. Бросает исключение, если порт занят или недоступен. */
     override fun start() {
         if (running) return
@@ -55,7 +62,7 @@ class UdpTransport(
                 soTimeout = 500
             }
         } catch (e: Exception) {
-            Log.e("SiBMic", "Не удалось занять UDP-порт $listenPort", e)
+            Log.e("SiBMic", s(R.string.log_udp_port_busy, listenPort), e)
             throw e
         }
         listenSocket = receiver
@@ -67,7 +74,7 @@ class UdpTransport(
             start()
         }
 
-        log("UDP-сокет открыт на 0.0.0.0:$listenPort, ожидание пакета от ПК")
+        log(s(R.string.log_udp_socket_open, listenPort))
     }
 
     private fun receiveLoop(socket: DatagramSocket) {
@@ -83,7 +90,7 @@ class UdpTransport(
                 continue
             } catch (e: Exception) {
                 if (running) {
-                    log("Ошибка приёма UDP: ${e.message}")
+                    log(s(R.string.log_udp_receive_error, e.message.orEmpty()))
                     SystemClock.sleep(200)
                 }
             }
@@ -103,13 +110,13 @@ class UdpTransport(
         peer = address
 
         if (changed) {
-            log("ПК найден: ${format(address)}")
+            log(s(R.string.log_pc_found, format(address)))
         }
 
         val wasSending = sending
         if (!wasSending) {
             sending = true
-            log("Получен пакет от ПК — начинаю передачу звука")
+            log(s(R.string.log_packet_received))
         }
 
         if (changed || !wasSending) {
@@ -123,7 +130,7 @@ class UdpTransport(
 
         sending = false
         onPeerState(peer?.let { format(it) }, false)
-        log("ПК не присылает пакеты ${PEER_TIMEOUT_MS / 1000} с — передача приостановлена, продолжаю слушать")
+        log(s(R.string.log_udp_timeout, (PEER_TIMEOUT_MS / 1000).toInt()))
     }
 
     /** Кодирует и отправляет один кадр PCM. Вызывается из аудиопотока. */
@@ -144,7 +151,7 @@ class UdpTransport(
             val now = SystemClock.elapsedRealtime()
             if (now - lastSendErrorAt > 3000) {
                 lastSendErrorAt = now
-                log("Ошибка отправки UDP: ${e.message}")
+                log(s(R.string.log_udp_send_error, e.message.orEmpty()))
             }
         }
     }
@@ -163,7 +170,7 @@ class UdpTransport(
         receiveThread = null
         peer = null
 
-        log("UDP-сокет закрыт")
+        log(s(R.string.log_udp_socket_closed))
         onPeerState(null, false)
     }
 

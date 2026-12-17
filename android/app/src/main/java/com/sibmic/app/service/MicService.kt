@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import com.sibmic.app.MainActivity
 import com.sibmic.app.R
 import com.sibmic.app.audio.AudioCapturer
+import com.sibmic.app.data.LocalizedContext
 import com.sibmic.app.data.LogRepository
 import com.sibmic.app.data.SettingsRepository
 import com.sibmic.app.data.Transport
@@ -42,6 +43,9 @@ class MicService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
+    private fun s(id: Int, vararg args: Any): String =
+        LocalizedContext.getContext(this).getString(id, *args)
+
     override fun onCreate() {
         super.onCreate()
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -56,22 +60,28 @@ class MicService : Service() {
                 if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
                     PackageManager.PERMISSION_GRANTED
                 ) {
-                    LogRepository.log("Нет разрешения на микрофон — запуск отменён")
-                    MicStateHolder.fail("Нет разрешения на микрофон", SettingsRepository(this).port)
+                    LogRepository.log(s(R.string.log_no_mic_permission_start_cancelled))
+                    MicStateHolder.fail(s(R.string.error_no_mic_permission), SettingsRepository(this).port)
                     stopSelf()
                     return START_NOT_STICKY
                 }
 
-                startForegroundInternal("Подготовка микрофона…")
+                startForegroundInternal(s(R.string.notification_preparing))
                 startStreaming()
             }
 
             ACTION_STOP -> {
-                LogRepository.log("Получена команда «Стоп»")
+                LogRepository.log(s(R.string.log_stop_command_received))
                 stopStreaming(stopService = true)
             }
 
-            else -> LogRepository.log("Сервис запущен без команды — игнорирую")
+            ACTION_REFRESH_NOTIFICATION -> {
+                createChannel()
+                val state = MicStateHolder.state.value
+                updateNotification(state.peer, state.sending)
+            }
+
+            else -> LogRepository.log(s(R.string.log_service_started_without_command))
         }
         return START_NOT_STICKY
     }
@@ -82,8 +92,8 @@ class MicService : Service() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            LogRepository.log("Нет разрешения на микрофон — запуск отменён")
-            MicStateHolder.fail("Нет разрешения на микрофон", SettingsRepository(this).port)
+            LogRepository.log(s(R.string.log_no_mic_permission_start_cancelled))
+            MicStateHolder.fail(s(R.string.error_no_mic_permission), SettingsRepository(this).port)
             stopStreaming(stopService = true)
             return
         }
@@ -92,12 +102,13 @@ class MicService : Service() {
         val port = settings.port
         val transportKind = settings.transport
         MicStateHolder.update { MicState(running = true, port = port) }
-        LogRepository.log("Запуск сервиса: ${transportKind.title}, порт $port")
+        LogRepository.log(s(R.string.log_service_starting, transportKind.title, port))
 
         acquireLocks(useWifi = transportKind == Transport.WIFI)
 
         val transport: AudioTransport = when (transportKind) {
             Transport.USB -> TcpTransport(
+                context = this,
                 listenPort = port,
                 log = { message -> LogRepository.log(message) },
                 onPeerState = { peer, sending ->
@@ -107,6 +118,7 @@ class MicService : Service() {
             )
 
             Transport.WIFI -> UdpTransport(
+                context = this,
                 listenPort = port,
                 log = { message -> LogRepository.log(message) },
                 onPeerState = { peer, sending ->
@@ -121,12 +133,12 @@ class MicService : Service() {
         } catch (e: Exception) {
             LogRepository.log(
                 if (transportKind == Transport.USB) {
-                    "Не удалось открыть TCP-порт $port: ${e.message}"
+                    s(R.string.log_tcp_port_open_failed, port, e.message.orEmpty())
                 } else {
-                    "Не удалось открыть UDP-порт $port: ${e.message}"
+                    s(R.string.log_udp_port_open_failed, port, e.message.orEmpty())
                 }
             )
-            MicStateHolder.fail("Порт $port занят или недоступен", port)
+            MicStateHolder.fail(s(R.string.error_port_unavailable, port), port)
             releaseLocks()
             stopForegroundCompat()
             stopSelf()
@@ -135,6 +147,7 @@ class MicService : Service() {
         this.transport = transport
 
         val capturer = AudioCapturer(
+            context = this,
             log = { message -> LogRepository.log(message) },
             onFrame = { data, length -> transport.sendFrame(data, length) }
         )
@@ -142,7 +155,7 @@ class MicService : Service() {
         if (!capturer.start()) {
             transport.stop()
             this.transport = null
-            MicStateHolder.fail("Микрофон недоступен", port)
+            MicStateHolder.fail(s(R.string.error_mic_unavailable), port)
             stopStreaming(stopService = true)
             return
         }
@@ -160,7 +173,7 @@ class MicService : Service() {
         releaseLocks()
 
         if (stopService) {
-            LogRepository.log("Передача остановлена")
+            LogRepository.log(s(R.string.log_streaming_stopped))
             MicStateHolder.reset(SettingsRepository(this).port)
             stopForegroundCompat()
             stopSelf()
@@ -191,9 +204,9 @@ class MicService : Service() {
                 setReferenceCounted(false)
                 acquire()
             }
-            LogRepository.log("WakeLock: CPU удерживается во время передачи")
+            LogRepository.log(s(R.string.log_wakelock_acquired))
         } catch (e: Exception) {
-            LogRepository.log("Не удалось получить WakeLock: ${e.message}")
+            LogRepository.log(s(R.string.log_wakelock_failed, e.message.orEmpty()))
         }
 
         if (!useWifi) return
@@ -205,9 +218,9 @@ class MicService : Service() {
             lock.setReferenceCounted(false)
             lock.acquire()
             wifiLock = lock
-            LogRepository.log("Wi-Fi lock: радио удерживается активным")
+            LogRepository.log(s(R.string.log_wifi_lock_acquired))
         } catch (e: Exception) {
-            LogRepository.log("Не удалось получить Wi-Fi lock: ${e.message}")
+            LogRepository.log(s(R.string.log_wifi_lock_failed, e.message.orEmpty()))
         }
     }
 
@@ -228,12 +241,13 @@ class MicService : Service() {
     }
 
     private fun createChannel() {
+        val localized = LocalizedContext.getContext(this)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            getString(R.string.notification_channel_name),
+            localized.getString(R.string.notification_channel_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = getString(R.string.notification_channel_description)
+            description = localized.getString(R.string.notification_channel_description)
             setShowBadge(false)
         }
         notificationManager?.createNotificationChannel(channel)
@@ -252,9 +266,9 @@ class MicService : Service() {
     private fun updateNotification(peer: String?, sending: Boolean) {
         if (!MicStateHolder.state.value.running) return
         val text = when {
-            sending && peer != null -> getString(R.string.notification_sending, peer)
-            peer != null -> getString(R.string.notification_waiting, peer)
-            else -> getString(R.string.notification_waiting_peer)
+            sending && peer != null -> s(R.string.notification_sending, peer)
+            peer != null -> s(R.string.notification_waiting, peer)
+            else -> s(R.string.notification_waiting_peer)
         }
         notificationManager?.notify(NOTIFICATION_ID, buildNotification(text))
     }
@@ -275,14 +289,14 @@ class MicService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_mic)
-            .setContentTitle(getString(R.string.notification_title))
+            .setContentTitle(s(R.string.notification_title))
             .setContentText(text)
             .setContentIntent(openIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .addAction(0, getString(R.string.action_stop), stopIntent)
+            .addAction(0, s(R.string.action_stop), stopIntent)
             .build()
     }
 
@@ -293,6 +307,7 @@ class MicService : Service() {
     companion object {
         const val ACTION_START = "com.sibmic.app.action.START"
         const val ACTION_STOP = "com.sibmic.app.action.STOP"
+        const val ACTION_REFRESH_NOTIFICATION = "com.sibmic.app.action.REFRESH_NOTIFICATION"
         private const val CHANNEL_ID = "sibmic_mic"
         private const val NOTIFICATION_ID = 42
 
@@ -304,6 +319,13 @@ class MicService : Service() {
         fun stop(context: Context) {
             val intent = Intent(context, MicService::class.java).setAction(ACTION_STOP)
             context.startService(intent)
+        }
+
+        fun refreshNotification(context: Context) {
+            if (!MicStateHolder.state.value.running) return
+            val intent = Intent(context, MicService::class.java)
+                .setAction(ACTION_REFRESH_NOTIFICATION)
+            runCatching { context.startService(intent) }
         }
     }
 }

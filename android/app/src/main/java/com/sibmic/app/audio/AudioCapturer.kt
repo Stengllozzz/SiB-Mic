@@ -1,10 +1,13 @@
 package com.sibmic.app.audio
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Process
+import com.sibmic.app.R
+import com.sibmic.app.data.LocalizedContext
 import kotlin.math.max
 
 /**
@@ -13,6 +16,7 @@ import kotlin.math.max
  * из собственного потока с приоритетом URGENT_AUDIO.
  */
 class AudioCapturer(
+    private val context: Context,
     private val sampleRate: Int = 48_000,
     private val frameSamples: Int = 1024,
     private val log: (String) -> Unit,
@@ -26,6 +30,9 @@ class AudioCapturer(
     @Volatile
     private var running = false
 
+    private fun s(id: Int, vararg args: Any): String =
+        LocalizedContext.getContext(context).getString(id, *args)
+
     @SuppressLint("MissingPermission")
     fun start(): Boolean {
         if (running) return true
@@ -36,7 +43,7 @@ class AudioCapturer(
             AudioFormat.ENCODING_PCM_16BIT
         )
         if (minBuffer <= 0) {
-            log("Ошибка аудио: не удалось определить размер буфера ($minBuffer)")
+            log(s(R.string.log_audio_buffer_error, minBuffer))
             return false
         }
 
@@ -50,16 +57,16 @@ class AudioCapturer(
                 bufferSize
             )
         } catch (e: SecurityException) {
-            log("Нет разрешения на микрофон: ${e.message}")
+            log(s(R.string.log_record_permission_missing, e.message.orEmpty()))
             return false
         } catch (e: Exception) {
-            log("Ошибка создания AudioRecord: ${e.message}")
+            log(s(R.string.log_audiorecord_create_failed, e.message.orEmpty()))
             return false
         }
 
         if (recorder.state != AudioRecord.STATE_INITIALIZED) {
             recorder.release()
-            log("AudioRecord не инициализирован (микрофон занят?)")
+            log(s(R.string.log_audiorecord_not_initialized))
             return false
         }
 
@@ -72,7 +79,7 @@ class AudioCapturer(
             recorder.release()
             record = null
             running = false
-            log("Не удалось запустить запись: ${e.message}")
+            log(s(R.string.log_recording_start_failed, e.message.orEmpty()))
             return false
         }
 
@@ -80,7 +87,7 @@ class AudioCapturer(
             priority = Thread.MAX_PRIORITY
             start()
         }
-        log("Захват микрофона запущен: ${sampleRate} Гц, mono, 16 бит, кадр ${frameSamples} сэмплов")
+        log(s(R.string.log_capture_started, sampleRate, frameSamples))
         return true
     }
 
@@ -94,12 +101,12 @@ class AudioCapturer(
                 val read = try {
                     recorder.read(frame, filled, frameBytes - filled)
                 } catch (e: Exception) {
-                    log("Ошибка чтения аудио: ${e.message}")
+                    log(s(R.string.log_audio_read_error, e.message.orEmpty()))
                     -1
                 }
                 if (read <= 0) {
                     if (read < 0) {
-                        log("AudioRecord вернул ошибку $read — захват остановлен")
+                        log(s(R.string.log_audiorecord_error, read))
                         running = false
                     }
                     break
@@ -111,7 +118,7 @@ class AudioCapturer(
                 try {
                     onFrame(frame, filled)
                 } catch (e: Exception) {
-                    log("Ошибка отправки кадра: ${e.message}")
+                    log(s(R.string.log_frame_send_error, e.message.orEmpty()))
                 }
             }
         }
@@ -133,6 +140,6 @@ class AudioCapturer(
             recorder.release()
         }
         record = null
-        log("Захват микрофона остановлен")
+        log(s(R.string.log_capture_stopped))
     }
 }

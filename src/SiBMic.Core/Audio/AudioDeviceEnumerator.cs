@@ -1,4 +1,5 @@
 using NAudio.CoreAudioApi;
+using SiBMic.Core.Localization;
 using SiBMic.Core.Logging;
 
 namespace SiBMic.Core.Audio;
@@ -22,13 +23,13 @@ public static class AudioDeviceEnumerator
                 }
                 catch (Exception ex)
                 {
-                    log.Warn("Не удалось прочитать имя аудиоустройства: " + ex.Message);
+                    log.Warn(L.Format("Audio.Device.NameReadFailed", ex.Message));
                 }
             }
         }
         catch (Exception ex)
         {
-            log.Error("Не удалось получить список устройств воспроизведения: " + ex.Message);
+            log.Error(L.Format("Audio.Device.ListFailed", ex.Message));
         }
 
         return devices

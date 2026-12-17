@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SiB-Mic</string>
+
+    <string name="language_title">Язык / Language</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_english">English</string>
+    <string name="developer_text">Разработчик: Stengllozzz • GitHub</string>
+
+    <string name="notification_channel_name">Передача микрофона</string>
+    <string name="notification_channel_description">Уведомление о работе микрофона и передаче звука на ПК</string>
+    <string name="notification_title">SiB-Mic: микрофон активен</string>
+    <string name="notification_preparing">Подготовка микрофона…</string>
+    <string name="notification_waiting_peer">Ожидание подключения ПК…</string>
+    <string name="notification_waiting">Ожидание пакетов от ПК (%1$s)</string>
+    <string name="notification_sending">Передача звука на %1$s</string>
+    <string name="action_stop">Стоп</string>
+    <string name="action_start">Старт</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_ok">ОК</string>
+
+    <string name="drawer_version">версия %1$s</string>
+    <string name="drawer_subtitle">Микрофон телефона для ПК</string>
+    <string name="drawer_about_title">SiB-Mic</string>
+    <string name="drawer_about_subtitle">О программе</string>
+    <string name="logs_title">Логи</string>
+    <string name="drawer_logs_subtitle">События и ошибки</string>
+    <string name="port_dialog_title">Изменить порт</string>
+    <string name="drawer_port_subtitle">Порт UDP (Wi-Fi) или TCP (USB)</string>
+    <string name="drawer_format">PCM 16-bit mono · 48 кГц</string>
+
+    <string name="menu_content_desc">Меню</string>
+    <string name="ip_not_needed">IP не нужен</string>
+    <string name="usb_hint">Включите «Отладка по USB» и подтвердите RSA-ключ на телефоне. USB-тетеринг не требуется.</string>
+    <string name="ip_for_pc">IP-адрес для ПК:</string>
+    <string name="ip_copied">IP скопирован</string>
+    <string name="copy">Копировать</string>
+    <string name="no_network">Нет сети</string>
+    <string name="interface_label">Интерфейс: %1$s</string>
+    <string name="connect_wifi">Подключитесь к Wi-Fi сети.</string>
+    <string name="port_label">Порт:</string>
+    <string name="transport_section_title">Интерфейс для передачи на ПК</string>
+    <string name="transport_usb_desc">USB (ADB): IP и USB-тетеринг не нужны. Включите «Отладка по USB».</string>
+    <string name="transport_wifi_desc">Wi-Fi: телефон и ПК в одной сети. IP вводить не нужно — работает автопоиск.</string>
+    <string name="transport_change_stop_hint">Чтобы сменить интерфейс, сначала нажмите «Стоп».</string>
+    <string name="refresh_ip">Обновить IP</string>
+    <string name="how_to_connect">Как подключиться</string>
+    <string name="step_1_usb">1. Нажмите «Старт» — приложение откроет TCP-порт для ADB.</string>
+    <string name="step_1_wifi">1. Нажмите «Старт» — приложение откроет UDP-порт.</string>
+    <string name="step_2_usb">2. Подключите кабель и включите на телефоне «Отладка по USB».</string>
+    <string name="step_2_wifi">2. В ПК-программе SiB-Mic нажмите «Подключиться» — телефон найдётся автоматически.</string>
+    <string name="step_3_usb">3. В ПК-программе выберите «USB (ADB)» и нажмите «Подключиться» — проброс создастся сам.</string>
+    <string name="step_3_wifi">3. ПК пришлёт пакет-рукопожатие, после чего телефон начнёт передачу звука.</string>
+    <string name="status_error">Ошибка: %1$s</string>
+    <string name="status_stopped">Остановлено</string>
+    <string name="status_sending">Передача идёт · %1$s</string>
+    <string name="status_waiting_peer">Ожидание пакетов от ПК (%1$s)</string>
+    <string name="status_waiting">Ожидание ПК: нажмите «Подключиться» в программе на ПК</string>
+    <string name="mic_permission_missing_title">Нет доступа к микрофону</string>
+    <string name="mic_permission_missing_desc">Без разрешения на запись звука передача невозможна.</string>
+    <string name="request_again">Запросить снова</string>
+
+    <string name="back_content_desc">Назад</string>
+    <string name="clear">Очистить</string>
+    <string name="logs_empty">Журнал пуст</string>
+
+    <string name="port_dialog_description">Порт должен совпадать с портом в ПК-программе. По умолчанию 5000.</string>
+    <string name="port_field_label">Порт</string>
+    <string name="port_invalid_error">Введите число от 1 до 65535</string>
+
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_description">Передаёт звук с микрофона телефона на ПК по Wi-Fi (UDP) или USB (ADB/TCP). На ПК звук попадает в виртуальный кабель VB-CABLE и используется как микрофон в Discord, Zoom, OBS и других программах.</string>
+    <string name="about_format">Формат: PCM 16-bit mono, 48 кГц. Порт по умолчанию 5000.</string>
+
+    <string name="permissions_title">Требуемые разрешения</string>
+    <string name="permission_audio">Запись аудио (микрофон)</string>
+    <string name="permission_internet">Доступ к интернету</string>
+    <string name="permission_foreground">Работа в фоне (foreground service)</string>
+    <string name="permission_notifications">Уведомления (Android 13+)</string>
+    <string name="permissions_mic_note">Без доступа к микрофону приложение не сможет передавать звук.</string>
+
+    <string name="log_app_started">Приложение запущено</string>
+    <string name="log_mic_permission_granted">Разрешение на микрофон получено</string>
+    <string name="log_mic_permission_denied">Разрешение на микрофон отклонено — передача недоступна</string>
+    <string name="log_transport_change_blocked">Смена интерфейса недоступна во время передачи — сначала «Стоп»</string>
+    <string name="log_port_change_blocked">Смена порта недоступна во время передачи — сначала «Стоп»</string>
+    <string name="log_port_changed">Порт изменён на %1$d (применится при следующем старте)</string>
+    <string name="log_start_denied_no_permission">Старт отменён: нет разрешения на микрофон</string>
+    <string name="log_start">Старт: %1$s, порт %2$d, IP %3$s</string>
+    <string name="ip_not_determined">не определён</string>
+    <string name="log_language_changed">Язык изменён</string>
+    <string name="log_cleared">Журнал очищен</string>
+    <string name="log_no_mic_permission_start_cancelled">Нет разрешения на микрофон — запуск отменён</string>
+    <string name="error_no_mic_permission">Нет разрешения на микрофон</string>
+    <string name="log_stop_command_received">Получена команда «Стоп»</string>
+    <string name="log_service_started_without_command">Сервис запущен без команды — игнорирую</string>
+    <string name="log_service_starting">Запуск сервиса: %1$s, порт %2$d</string>
+    <string name="log_tcp_port_open_failed">Не удалось открыть TCP-порт %1$d: %2$s</string>
+    <string name="log_udp_port_open_failed">Не удалось открыть UDP-порт %1$d: %2$s</string>
+    <string name="error_port_unavailable">Порт %1$d занят или недоступен</string>
+    <string name="error_mic_unavailable">Микрофон недоступен</string>
+    <string name="log_streaming_stopped">Передача остановлена</string>
+    <string name="log_wakelock_acquired">WakeLock: CPU удерживается во время передачи</string>
+    <string name="log_wakelock_failed">Не удалось получить WakeLock: %1$s</string>
+    <string name="log_wifi_lock_acquired">Wi-Fi lock: радио удерживается активным</string>
+    <string name="log_wifi_lock_failed">Не удалось получить Wi-Fi lock: %1$s</string>
+
+    <string name="log_audio_buffer_error">Ошибка аудио: не удалось определить размер буфера (%1$d)</string>
+    <string name="log_record_permission_missing">Нет разрешения на микрофон: %1$s</string>
+    <string name="log_audiorecord_create_failed">Ошибка создания AudioRecord: %1$s</string>
+    <string name="log_audiorecord_not_initialized">AudioRecord не инициализирован (микрофон занят?)</string>
+    <string name="log_recording_start_failed">Не удалось запустить запись: %1$s</string>
+    <string name="log_capture_started">Захват микрофона запущен: %1$d Гц, mono, 16 бит, кадр %2$d сэмплов</string>
+    <string name="log_audio_read_error">Ошибка чтения аудио: %1$s</string>
+    <string name="log_audiorecord_error">AudioRecord вернул ошибку %1$d — захват остановлен</string>
+    <string name="log_frame_send_error">Ошибка отправки кадра: %1$s</string>
+    <string name="log_capture_stopped">Захват микрофона остановлен</string>
+
+    <string name="log_tcp_port_busy">Не удалось занять TCP-порт %1$d</string>
+    <string name="log_tcp_server_open">TCP-сервер открыт на 0.0.0.0:%1$d, ожидание ПК (adb forward)</string>
+    <string name="log_tcp_send_error">Ошибка отправки TCP: %1$s</string>
+    <string name="log_tcp_server_closed">TCP-сервер закрыт</string>
+    <string name="log_tcp_accept_error">Ошибка ожидания TCP-подключения: %1$s</string>
+    <string name="log_tcp_socket_config_failed">Не удалось настроить TCP-сокет: %1$s</string>
+    <string name="log_pc_connected_tcp">ПК подключён по TCP (%1$s)</string>
+    <string name="log_tcp_ping_received">Получен PING от ПК — начинаю передачу звука по USB</string>
+    <string name="log_tcp_receive_error">Ошибка приёма TCP: %1$s</string>
+    <string name="log_tcp_connection_closed">USB: TCP-соединение закрыто, жду переподключения</string>
+    <string name="log_tcp_timeout">ПК не присылает данные %1$d с — передача приостановлена, соединение сохранено</string>
+
+    <string name="log_udp_port_busy">Не удалось занять UDP-порт %1$d</string>
+    <string name="log_udp_socket_open">UDP-сокет открыт на 0.0.0.0:%1$d, ожидание пакета от ПК</string>
+    <string name="log_udp_receive_error">Ошибка приёма UDP: %1$s</string>
+    <string name="log_pc_found">ПК найден: %1$s</string>
+    <string name="log_packet_received">Получен пакет от ПК — начинаю передачу звука</string>
+    <string name="log_udp_timeout">ПК не присылает пакеты %1$d с — передача приостановлена, продолжаю слушать</string>
+    <string name="log_udp_send_error">Ошибка отправки UDP: %1$s</string>
+    <string name="log_udp_socket_closed">UDP-сокет закрыт</string>
+</resources>

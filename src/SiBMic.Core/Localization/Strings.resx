@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Settings.ReadFailed" xml:space="preserve">
+    <value>Could not read settings ({0}): {1}. Defaults will be used.</value>
+  </data>
+  <data name="Settings.SaveFailed" xml:space="preserve">
+    <value>Could not save settings: {0}</value>
+  </data>
+  <data name="Audio.Device.NameReadFailed" xml:space="preserve">
+    <value>Could not read the audio device name: {0}</value>
+  </data>
+  <data name="Audio.Device.ListFailed" xml:space="preserve">
+    <value>Could not get the list of playback devices: {0}</value>
+  </data>
+  <data name="Audio.Output.SampleRateRange" xml:space="preserve">
+    <value>Sample rate must be between 8000 and 192000 Hz.</value>
+  </data>
+  <data name="Audio.Output.BufferRange" xml:space="preserve">
+    <value>Buffer must be between 20 and 5000 ms.</value>
+  </data>
+  <data name="Audio.Output.AlreadyRunning" xml:space="preserve">
+    <value>Audio output is already running.</value>
+  </data>
+  <data name="Audio.Output.PlaybackStoppedError" xml:space="preserve">
+    <value>Audio output stopped with an error: {0}</value>
+  </data>
+  <data name="Audio.Output.Opened" xml:space="preserve">
+    <value>Audio output opened: "{0}", {1} Hz, PCM 16-bit mono (buffer {2} ms).</value>
+  </data>
+  <data name="Audio.Output.BufferOverflow" xml:space="preserve">
+    <value>Audio buffer overflowed ({0} times): packets are being dropped. Increase the buffer or check the network.</value>
+  </data>
+  <data name="Audio.Output.AddFailed" xml:space="preserve">
+    <value>Could not add audio to the buffer: {0}</value>
+  </data>
+  <data name="Audio.Output.StopError" xml:space="preserve">
+    <value>WASAPI stop error: {0}</value>
+  </data>
+  <data name="Audio.Output.DisposeError" xml:space="preserve">
+    <value>WASAPI dispose error: {0}</value>
+  </data>
+  <data name="Audio.Output.Stopped" xml:space="preserve">
+    <value>Audio output stopped.</value>
+  </data>
+  <data name="Audio.Output.SavedDeviceUnavailable" xml:space="preserve">
+    <value>The saved audio device is unavailable. Using the default device.</value>
+  </data>
+  <data name="Audio.Output.SavedDeviceOpenFailed" xml:space="preserve">
+    <value>Could not open the saved audio device: {0}</value>
+  </data>
+  <data name="Audio.Output.CommunicationDeviceUnavailable" xml:space="preserve">
+    <value>The default communication device is unavailable: {0}</value>
+  </data>
+  <data name="Audio.Jitter.SequenceReset" xml:space="preserve">
+    <value>The sender reset packet numbering — the jitter buffer has been resynchronized.</value>
+  </data>
+  <data name="Audio.Jitter.FrameOutputError" xml:space="preserve">
+    <value>Audio frame output error: {0}</value>
+  </data>
+  <data name="Audio.Jitter.PumpError" xml:space="preserve">
+    <value>Jitter buffer error: {0}</value>
+  </data>
+  <data name="Audio.Jitter.LossWarning" xml:space="preserve">
+    <value>Jitter buffer: {0} packet(s) skipped — network loss is likely.</value>
+  </data>
+  <data name="Protocol.BufferTooSmall" xml:space="preserve">
+    <value>Buffer is too small: {0} bytes required.</value>
+  </data>
+  <data name="Protocol.Describe.TooShort" xml:space="preserve">
+    <value>packet is shorter than the header</value>
+  </data>
+  <data name="Protocol.Describe.BadMagic" xml:space="preserve">
+    <value>invalid signature (not SiB-Mic)</value>
+  </data>
+  <data name="Protocol.Describe.UnsupportedVersion" xml:space="preserve">
+    <value>unsupported protocol version</value>
+  </data>
+  <data name="Protocol.Describe.InvalidLength" xml:space="preserve">
+    <value>header length does not match the packet size</value>
+  </data>
+  <data name="Protocol.Describe.PayloadTooLarge" xml:space="preserve">
+    <value>audio packet is too large</value>
+  </data>
+  <data name="Protocol.Describe.EmptyPayload" xml:space="preserve">
+    <value>empty audio data</value>
+  </data>
+  <data name="Protocol.Describe.OddPayloadLength" xml:space="preserve">
+    <value>odd PCM length (16-bit expected)</value>
+  </data>
+  <data name="Protocol.Describe.Unknown" xml:space="preserve">
+    <value>unknown error</value>
+  </data>
+  <data name="Protocol.PayloadEmpty" xml:space="preserve">
+    <value>Audio packet cannot be empty.</value>
+  </data>
+  <data name="Protocol.PayloadTooLarge" xml:space="preserve">
+    <value>Audio packet is larger than {0} bytes.</value>
+  </data>
+  <data name="Protocol.PayloadOdd" xml:space="preserve">
+    <value>16-bit PCM must have an even length.</value>
+  </data>
+  <data name="Engine.PortRange" xml:space="preserve">
+    <value>Port must be between 1 and 65535.</value>
+  </data>
+  <data name="Engine.SampleRateInvalid" xml:space="preserve">
+    <value>Invalid sample rate.</value>
+  </data>
+  <data name="Engine.BufferRange" xml:space="preserve">
+    <value>Buffer must be between 20 and 2000 ms.</value>
+  </data>
+  <data name="Engine.AlreadyRunning" xml:space="preserve">
+    <value>Receiver is already running.</value>
+  </data>
+  <data name="Engine.ProbeUsb" xml:space="preserve">
+    <value>USB (ADB): PING once per second to 127.0.0.1:{0}.</value>
+  </data>
+  <data name="Engine.ProbeBroadcast" xml:space="preserve">
+    <value>Auto-discovery: broadcasting handshake "{0}" to port {1}.</value>
+  </data>
+  <data name="Engine.ProbeTarget" xml:space="preserve">
+    <value>Handshake: sending "{0}" to {1}.</value>
+  </data>
+  <data name="Engine.Started" xml:space="preserve">
+    <value>Receiver started.</value>
+  </data>
+  <data name="Engine.AudioResumed" xml:space="preserve">
+    <value>Audio output resumed.</value>
+  </data>
+  <data name="Engine.AudioResumeFailed" xml:space="preserve">
+    <value>Could not resume audio output: {0}</value>
+  </data>
+  <data name="Engine.AudioOutputError" xml:space="preserve">
+    <value>Audio output error: {0}</value>
+  </data>
+  <data name="Engine.WaitingPackets" xml:space="preserve">
+    <value>Waiting for audio packets...</value>
+  </data>
+  <data name="Engine.Paused" xml:space="preserve">
+    <value>Paused: audio is not playing, the UDP port remains open.</value>
+  </data>
+  <data name="Engine.ReceiverStopError" xml:space="preserve">
+    <value>Receiver stop error: {0}</value>
+  </data>
+  <data name="Engine.JitterDisposeError" xml:space="preserve">
+    <value>Jitter buffer error: {0}</value>
+  </data>
+  <data name="Engine.AudioDisposeError" xml:space="preserve">
+    <value>Audio output error: {0}</value>
+  </data>
+  <data name="Engine.Stopped" xml:space="preserve">
+    <value>Disconnected.</value>
+  </data>
+  <data name="Engine.Connected" xml:space="preserve">
+    <value>Connected: {0} → "{1}"</value>
+  </data>
+  <data name="Engine.WaitingData" xml:space="preserve">
+    <value>Waiting for data from the phone... ({0} s without packets)</value>
+  </data>
+  <data name="Engine.ConnectionLost" xml:space="preserve">
+    <value>Connection lost: no packets for {0} s. Check the phone, cable/ADB and Wi-Fi — receiving continues automatically.</value>
+  </data>
+  <data name="Engine.StatsLoopError" xml:space="preserve">
+    <value>Statistics loop error: {0}</value>
+  </data>
+  <data name="Engine.ProbeError" xml:space="preserve">
+    <value>Handshake error: {0}</value>
+  </data>
+  <data name="Engine.StatusHandlerError" xml:space="preserve">
+    <value>Status handler error: {0}</value>
+  </data>
+  <data name="Engine.WaitingUsb" xml:space="preserve">
+    <value>USB (ADB): waiting for a connection on port {0}. Select USB on the phone and tap Start.</value>
+  </data>
+  <data name="Engine.WaitingAutoDiscover" xml:space="preserve">
+    <value>Looking for the phone on UDP port {0}. Tap Start in the phone app — the address will be detected automatically.</value>
+  </data>
+  <data name="Engine.AnyAddress" xml:space="preserve">
+    <value>any address</value>
+  </data>
+  <data name="Engine.WaitingFrom" xml:space="preserve">
+    <value>Waiting for packets from {0} on UDP port {1}. Start the sender on the phone.</value>
+  </data>
+  <data name="Engine.InvalidSourceIp" xml:space="preserve">
+    <value>Invalid phone IPv4 address: {0}.</value>
+  </data>
+  <data name="Udp.PortRange" xml:space="preserve">
+    <value>Port must be between 1 and 65535.</value>
+  </data>
+  <data name="Udp.AlreadyRunning" xml:space="preserve">
+    <value>UDP receiver is already running.</value>
+  </data>
+  <data name="Udp.InvalidIp" xml:space="preserve">
+    <value>Invalid IPv4 address: {0}.</value>
+  </data>
+  <data name="Udp.OpenedAny" xml:space="preserve">
+    <value>UDP port {0} is open. IP filtering is disabled (packets from any address are accepted).</value>
+  </data>
+  <data name="Udp.OpenedFrom" xml:space="preserve">
+    <value>UDP port {0} is open. Waiting for packets from {1}.</value>
+  </data>
+  <data name="Udp.CloseError" xml:space="preserve">
+    <value>Error closing the UDP socket: {0}</value>
+  </data>
+  <data name="Udp.ThreadStopError" xml:space="preserve">
+    <value>Error stopping the receiver thread: {0}</value>
+  </data>
+  <data name="Udp.Stopped" xml:space="preserve">
+    <value>UDP receiver stopped.</value>
+  </data>
+  <data name="Udp.ProbeSendFailed" xml:space="preserve">
+    <value>Could not send the handshake to {0}: {1}</value>
+  </data>
+  <data name="Udp.BroadcastSendFailed" xml:space="preserve">
+    <value>Broadcast packet to {0} was not sent: {1}</value>
+  </data>
+  <data name="Udp.ReceiveError" xml:space="preserve">
+    <value>UDP receive error: {0} ({1}). Retrying in 100 ms.</value>
+  </data>
+  <data name="Udp.ReceiveErrorRepeated" xml:space="preserve">
+    <value>UDP receive errors are repeating: {0}.</value>
+  </data>
+  <data name="Udp.UnexpectedError" xml:space="preserve">
+    <value>Unexpected UDP receive error: {0}</value>
+  </data>
+  <data name="Udp.ForeignPacket" xml:space="preserve">
+    <value>A packet from a foreign address {0} was ignored (expected {1}).</value>
+  </data>
+  <data name="Udp.ForeignRepeated" xml:space="preserve">
+    <value>Packets from foreign addresses are ignored, total: {0}.</value>
+  </data>
+  <data name="Udp.MalformedPacket" xml:space="preserve">
+    <value>Dropped a malformed packet from {0}: {1}.</value>
+  </data>
+  <data name="Udp.MalformedRepeated" xml:space="preserve">
+    <value>Malformed packets: {0}.</value>
+  </data>
+  <data name="Udp.PacketHandlerError" xml:space="preserve">
+    <value>Audio packet processing error: {0}</value>
+  </data>
+  <data name="Tcp.PortRange" xml:space="preserve">
+    <value>Port must be between 1 and 65535.</value>
+  </data>
+  <data name="Tcp.AlreadyRunning" xml:space="preserve">
+    <value>TCP receiver is already running.</value>
+  </data>
+  <data name="Tcp.WaitingConnection" xml:space="preserve">
+    <value>USB (ADB): waiting for a TCP connection to 127.0.0.1:{0}.</value>
+  </data>
+  <data name="Tcp.Stopped" xml:space="preserve">
+    <value>USB (ADB): TCP receiver stopped.</value>
+  </data>
+  <data name="Tcp.ProbeSendFailed" xml:space="preserve">
+    <value>USB (ADB): PING was not sent: {0}</value>
+  </data>
+  <data name="Tcp.Connected" xml:space="preserve">
+    <value>USB (ADB): PC connected to the phone over TCP.</value>
+  </data>
+  <data name="Tcp.PhoneNotReady" xml:space="preserve">
+    <value>USB (ADB): the phone is not ready yet ({0}). Make sure USB is selected on the phone and Start is pressed. Retrying...</value>
+  </data>
+  <data name="Tcp.ClosedByPhone" xml:space="preserve">
+    <value>USB (ADB): connection closed by the phone. Reconnecting...</value>
+  </data>
+  <data name="Tcp.BadHeader" xml:space="preserve">
+    <value>USB (ADB): invalid packet header, restarting the connection.</value>
+  </data>
+  <data name="Tcp.BadLength" xml:space="preserve">
+    <value>USB (ADB): invalid PCM length {0}, restarting the connection.</value>
+  </data>
+  <data name="Tcp.Truncated" xml:space="preserve">
+    <value>USB (ADB): truncated packet. Reconnecting...</value>
+  </data>
+  <data name="Tcp.MalformedPacket" xml:space="preserve">
+    <value>USB (ADB): {0}, malformed packets total: {1}.</value>
+  </data>
+  <data name="Tcp.PacketHandlerError" xml:space="preserve">
+    <value>USB (ADB): audio packet processing error: {0}</value>
+  </data>
+  <data name="Adb.Found" xml:space="preserve">
+    <value>ADB: found {0}.</value>
+  </data>
+  <data name="Adb.FoundInPath" xml:space="preserve">
+    <value>ADB: found in PATH: {0}.</value>
+  </data>
+  <data name="Adb.NotFound" xml:space="preserve">
+    <value>ADB not found. Place platform-tools\adb.exe next to the program.</value>
+  </data>
+  <data name="Adb.ServerStarted" xml:space="preserve">
+    <value>ADB: server started.</value>
+  </data>
+  <data name="Adb.ServerFailed" xml:space="preserve">
+    <value>ADB: could not start the server. {0}</value>
+  </data>
+  <data name="Adb.DevicesCommandFailed" xml:space="preserve">
+    <value>ADB devices: {0}</value>
+  </data>
+  <data name="Adb.NoDevices" xml:space="preserve">
+    <value>ADB: no devices found.</value>
+  </data>
+  <data name="Adb.DeviceList" xml:space="preserve">
+    <value>ADB: {0}</value>
+  </data>
+  <data name="Adb.ForwardSet" xml:space="preserve">
+    <value>ADB: port forward tcp:{0} → tcp:{0} established.</value>
+  </data>
+  <data name="Adb.ForwardFailed" xml:space="preserve">
+    <value>ADB: could not create the port forward. {0}</value>
+  </data>
+  <data name="Adb.ForwardRemoved" xml:space="preserve">
+    <value>ADB: port forward tcp:{0} removed.</value>
+  </data>
+  <data name="Adb.StartProcessFailed" xml:space="preserve">
+    <value>could not start the adb process</value>
+  </data>
+  <data name="Adb.Timeout" xml:space="preserve">
+    <value>adb {0}: timed out ({1} ms).</value>
+  </data>
+  <data name="Adb.CommandError" xml:space="preserve">
+    <value>ADB: error running command "{0}": {1}</value>
+  </data>
+</root>

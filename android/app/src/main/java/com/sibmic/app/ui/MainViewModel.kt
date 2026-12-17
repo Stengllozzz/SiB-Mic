@@ -3,6 +3,8 @@ package com.sibmic.app.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.sibmic.app.R
+import com.sibmic.app.data.LocalizedContext
 import com.sibmic.app.data.LogRepository
 import com.sibmic.app.data.SettingsRepository
 import com.sibmic.app.data.Transport
@@ -35,8 +37,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _ip = MutableStateFlow<IpResult?>(null)
     val ip: StateFlow<IpResult?> = _ip.asStateFlow()
 
+    private val _language = MutableStateFlow(settings.language)
+    val language: StateFlow<String?> = _language.asStateFlow()
+
     val micState = MicStateHolder.state
     val logs = LogRepository.lines
+
+    private fun s(id: Int, vararg args: Any): String =
+        LocalizedContext.getContext(getApplication()).getString(id, *args)
 
     init {
         refreshIp()
@@ -59,24 +67,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setTransport(value: Transport) {
         if (_transport.value == value) return
         if (micState.value.running) {
-            LogRepository.log("Смена интерфейса недоступна во время передачи — сначала «Стоп»")
+            LogRepository.log(s(R.string.log_transport_change_blocked))
             return
         }
         _transport.value = value
         settings.transport = value
-        LogRepository.log("Интерфейс: ${value.title}")
+        LogRepository.log(s(R.string.interface_label, value.title))
         refreshIp()
     }
 
     fun setPort(value: Int) {
         if (micState.value.running) {
-            LogRepository.log("Смена порта недоступна во время передачи — сначала «Стоп»")
+            LogRepository.log(s(R.string.log_port_change_blocked))
             return
         }
         val clamped = value.coerceIn(1, 65535)
         _port.value = clamped
         settings.port = clamped
-        LogRepository.log("Порт изменён на $clamped (применится при следующем старте)")
+        LogRepository.log(s(R.string.log_port_changed, clamped))
+    }
+
+    fun setLanguage(value: String?) {
+        val normalized = value?.takeIf {
+            it == SettingsRepository.LANG_RU || it == SettingsRepository.LANG_EN
+        }
+        settings.language = normalized
+        _language.value = normalized
+        MicService.refreshNotification(getApplication())
+        LogRepository.log(s(R.string.log_language_changed))
     }
 
     fun start() {
@@ -88,12 +106,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (androidx.core.content.ContextCompat.checkSelfPermission(context, permission) !=
             android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            LogRepository.log("Старт отменён: нет разрешения на микрофон")
+            LogRepository.log(s(R.string.log_start_denied_no_permission))
             return
         }
 
         LogRepository.log(
-            "Старт: ${_transport.value.title}, порт ${_port.value}, IP ${_ip.value?.address ?: "не определён"}"
+            s(
+                R.string.log_start,
+                _transport.value.title,
+                _port.value,
+                _ip.value?.address ?: s(R.string.ip_not_determined)
+            )
         )
         MicService.start(context)
     }
@@ -103,6 +126,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearLogs() {
-        LogRepository.clear()
+        LogRepository.clear(s(R.string.log_cleared))
     }
 }

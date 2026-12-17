@@ -1,3 +1,4 @@
+using SiBMic.Core.Localization;
 using SiBMic.Core.Logging;
 
 namespace SiBMic.Core.Audio;
@@ -119,7 +120,7 @@ public sealed class JitterBuffer : IDisposable
                 }
 
                 // Похоже, отправитель перезапустил нумерацию: начинаем поток заново.
-                _log.Info("Нумерация пакетов сброшена отправителем — jitter-буфер пересинхронизирован.");
+                _log.Info(L.Get("Audio.Jitter.SequenceReset"));
                 _pending.Clear();
                 _hasDelivered = false;
                 _hasHighestSeen = false;
@@ -317,7 +318,7 @@ public sealed class JitterBuffer : IDisposable
             }
             catch (Exception ex)
             {
-                _log.Error("Ошибка вывода аудиокадра: " + ex.Message);
+                _log.Error(L.Format("Audio.Jitter.FrameOutputError", ex.Message));
             }
         }
     }
@@ -377,7 +378,7 @@ public sealed class JitterBuffer : IDisposable
         }
         catch (Exception ex)
         {
-            _log.Error("Ошибка jitter-буфера: " + ex.Message);
+            _log.Error(L.Format("Audio.Jitter.PumpError", ex.Message));
         }
     }
 
@@ -396,7 +397,7 @@ public sealed class JitterBuffer : IDisposable
         }
 
         Interlocked.Exchange(ref _lastLossLogTicks, now);
-        _log.Warn($"Jitter-буфер: пропущено {lost} пакет(ов) — вероятны потери в сети.");
+        _log.Warn(L.Format("Audio.Jitter.LossWarning", lost));
     }
 
     private void DropStaleLocked()

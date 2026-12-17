@@ -28,9 +28,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sibmic.app.R
 import com.sibmic.app.data.LogLine
 import com.sibmic.app.ui.theme.BackgroundDark
 import com.sibmic.app.ui.theme.SurfaceDark
@@ -45,6 +47,7 @@ fun LogsScreen(
     onBack: () -> Unit,
     onClear: () -> Unit,
 ) {
+    val context = LocalContext.current
     val listState = rememberLazyListState()
 
     LaunchedEffect(lines.size) {
@@ -57,19 +60,19 @@ fun LogsScreen(
         containerColor = BackgroundDark,
         topBar = {
             TopAppBar(
-                title = { Text("Логи") },
+                title = { Text(context.getString(R.string.logs_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад",
+                            contentDescription = context.getString(R.string.back_content_desc),
                             tint = TextPrimary
                         )
                     }
                 },
                 actions = {
                     TextButton(onClick = onClear) {
-                        Text("Очистить", color = TextSecondary)
+                        Text(context.getString(R.string.clear), color = TextSecondary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -87,7 +90,7 @@ fun LogsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Журнал пуст",
+                    text = context.getString(R.string.logs_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     color = TextSecondary
                 )

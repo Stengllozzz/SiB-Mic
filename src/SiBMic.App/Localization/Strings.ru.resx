@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About.Author" xml:space="preserve">
+    <value>Разработчик: Stengllozzz • GitHub</value>
+  </data>
+  <data name="Action.Connect" xml:space="preserve">
+    <value>Подключиться</value>
+  </data>
+  <data name="Action.Disconnect" xml:space="preserve">
+    <value>Отключиться</value>
+  </data>
+  <data name="Action.Pause" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="Action.Resume" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="Action.Searching" xml:space="preserve">
+    <value>Поиск…</value>
+  </data>
+  <data name="App.Subtitle" xml:space="preserve">
+    <value>Микрофон для ПК</value>
+  </data>
+  <data name="Audio.Download" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
+  <data name="Audio.Help" xml:space="preserve">
+    <value>Справка</value>
+  </data>
+  <data name="Audio.OutputDevice" xml:space="preserve">
+    <value>Устройство вывода</value>
+  </data>
+  <data name="Audio.VbCableFound" xml:space="preserve">
+    <value>VB-CABLE найден — выберите «CABLE Output» в программе.</value>
+  </data>
+  <data name="Audio.VbCableMissing" xml:space="preserve">
+    <value>VB-CABLE не найден — звук пойдёт в динамики.</value>
+  </data>
+  <data name="Describe.TargetAny" xml:space="preserve">
+    <value>любой IP</value>
+  </data>
+  <data name="Describe.TargetAuto" xml:space="preserve">
+    <value>автопоиск</value>
+  </data>
+  <data name="Describe.TargetUsb" xml:space="preserve">
+    <value>USB (ADB) 127.0.0.1</value>
+  </data>
+  <data name="Dialog.ConnectionErrorTitle" xml:space="preserve">
+    <value>SiB-Mic — ошибка подключения</value>
+  </data>
+  <data name="Dialog.UsbTitle" xml:space="preserve">
+    <value>SiB-Mic — USB</value>
+  </data>
+  <data name="Error.AdbMissing" xml:space="preserve">
+    <value>ADB не найден. Переустановите SiB-Mic (ADB входит в установщик) или положите platform-tools\adb.exe рядом с программой.</value>
+  </data>
+  <data name="Error.AudioDevice" xml:space="preserve">
+    <value>Не удалось открыть аудиоустройство. Проверьте, что выбрано «CABLE Input» и что VB-CABLE установлен корректно.&#10;&#10;{0}</value>
+  </data>
+  <data name="Error.FileAccess" xml:space="preserve">
+    <value>Нет доступа к файлу настроек или журнала.&#10;&#10;{0}</value>
+  </data>
+  <data name="Error.InvalidIpv4" xml:space="preserve">
+    <value>Введите корректный IPv4-адрес телефона, например 192.168.1.50.&#10;Либо включите «Найти телефон автоматически».</value>
+  </data>
+  <data name="Error.Network" xml:space="preserve">
+    <value>Сетевая ошибка: {0} ({1})</value>
+  </data>
+  <data name="Error.PortAccess" xml:space="preserve">
+    <value>Нет доступа к порту. Попробуйте другой порт или запустите программу от имени администратора.</value>
+  </data>
+  <data name="Error.PortInUse" xml:space="preserve">
+    <value>UDP-порт уже занят другой программой. Выберите другой порт в настройках.</value>
+  </data>
+  <data name="Error.SelectOutputDevice" xml:space="preserve">
+    <value>Выберите устройство вывода. Для виртуального микрофона это «CABLE Input (VB-Audio Virtual Cable)».</value>
+  </data>
+  <data name="Footer.HideToTray" xml:space="preserve">
+    <value>Свернуть в трей</value>
+  </data>
+  <data name="Footer.Log" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="Footer.Settings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Level.Decibels" xml:space="preserve">
+    <value>{0} дБ</value>
+  </data>
+  <data name="Log.AdbRemoveForwardError" xml:space="preserve">
+    <value>ADB: ошибка снятия проброса: {0}</value>
+  </data>
+  <data name="Log.AutostartDisabled" xml:space="preserve">
+    <value>Автозапуск выключен.</value>
+  </data>
+  <data name="Log.AutostartEnabled" xml:space="preserve">
+    <value>Автозапуск включён.</value>
+  </data>
+  <data name="Log.AutostartFailed" xml:space="preserve">
+    <value>Не удалось изменить автозапуск в реестре.</value>
+  </data>
+  <data name="Log.Disconnected" xml:space="preserve">
+    <value>Отключено.</value>
+  </data>
+  <data name="Log.EngineStartFailed" xml:space="preserve">
+    <value>Не удалось начать приём: {0}</value>
+  </data>
+  <data name="Log.EngineStopError" xml:space="preserve">
+    <value>Ошибка остановки движка: {0}</value>
+  </data>
+  <data name="Log.LanguageChanged" xml:space="preserve">
+    <value>Язык интерфейса изменён.</value>
+  </data>
+  <data name="Log.LogFile" xml:space="preserve">
+    <value>Журнал: {0}</value>
+  </data>
+  <data name="Log.LogSaved" xml:space="preserve">
+    <value>Журнал сохранён: {0}</value>
+  </data>
+  <data name="Log.NoRenderDevices" xml:space="preserve">
+    <value>Не найдено ни одного устройства воспроизведения Windows.</value>
+  </data>
+  <data name="Log.OpenLinkFailed" xml:space="preserve">
+    <value>Не удалось открыть ссылку: {0}</value>
+  </data>
+  <data name="Log.Receiving" xml:space="preserve">
+    <value>Приём: {0}:{1}, {2} Гц, буфер {3} мс.</value>
+  </data>
+  <data name="Log.SaveLogFailed" xml:space="preserve">
+    <value>Не удалось сохранить журнал.</value>
+  </data>
+  <data name="Log.Settings" xml:space="preserve">
+    <value>Настройки: {0}</value>
+  </data>
+  <data name="Log.SettingsSaved" xml:space="preserve">
+    <value>Настройки: порт {0}, {1} Гц, буфер {2} мс.</value>
+  </data>
+  <data name="Log.Started" xml:space="preserve">
+    <value>SiB-Mic {0} запущен.</value>
+  </data>
+  <data name="Log.ToggleAudioError" xml:space="preserve">
+    <value>Ошибка переключения звука: {0}</value>
+  </data>
+  <data name="Log.UiError" xml:space="preserve">
+    <value>Ошибка UI: {0}</value>
+  </data>
+  <data name="Log.UsbNormalDevice" xml:space="preserve">
+    <value>Выбрано обычное устройство воспроизведения: звук будет слышен в динамиках, а не в микрофоне.</value>
+  </data>
+  <data name="Log.VbCableMissing" xml:space="preserve">
+    <value>VB-CABLE не обнаружен. Для виртуального микрофона установите VB-CABLE и перезагрузите ПК.</value>
+  </data>
+  <data name="LogForm.Clear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="LogForm.Error" xml:space="preserve">
+    <value>ОШИБКА</value>
+  </data>
+  <data name="LogForm.FileUnavailable" xml:space="preserve">
+    <value>Файловый журнал недоступен</value>
+  </data>
+  <data name="LogForm.Filter" xml:space="preserve">
+    <value>Текстовый файл (*.txt)|*.txt|Все файлы (*.*)|*.*</value>
+  </data>
+  <data name="LogForm.Info" xml:space="preserve">
+    <value>ИНФО</value>
+  </data>
+  <data name="LogForm.MessageTitle" xml:space="preserve">
+    <value>SiB Mic</value>
+  </data>
+  <data name="LogForm.Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="LogForm.SaveDialogTitle" xml:space="preserve">
+    <value>Сохранить журнал SiB Mic</value>
+  </data>
+  <data name="LogForm.SaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить журнал.</value>
+  </data>
+  <data name="LogForm.Title" xml:space="preserve">
+    <value>Журнал SiB Mic</value>
+  </data>
+  <data name="LogForm.Warning" xml:space="preserve">
+    <value>ВНИМАНИЕ</value>
+  </data>
+  <data name="Pill.Checking" xml:space="preserve">
+    <value>Проверка</value>
+  </data>
+  <data name="Pill.Connected" xml:space="preserve">
+    <value>Подключено</value>
+  </data>
+  <data name="Pill.Disconnected" xml:space="preserve">
+    <value>Отключено</value>
+  </data>
+  <data name="Pill.Done" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Pill.Error" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="Pill.NoSignal" xml:space="preserve">
+    <value>Нет связи</value>
+  </data>
+  <data name="Pill.Paused" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="Pill.Searching" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="Pill.Waiting" xml:space="preserve">
+    <value>Ожидание</value>
+  </data>
+  <data name="Program.ErrorMessage" xml:space="preserve">
+    <value>Произошла ошибка:&#10;&#10;{0}</value>
+  </data>
+  <data name="Program.ErrorTitle" xml:space="preserve">
+    <value>SiB-Mic — ошибка</value>
+  </data>
+  <data name="Program.UnknownError" xml:space="preserve">
+    <value>Неизвестная ошибка</value>
+  </data>
+  <data name="Settings.Buffer" xml:space="preserve">
+    <value>Буфер, мс:</value>
+  </data>
+  <data name="Settings.Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Settings.Hint" xml:space="preserve">
+    <value>Буфер больше — стабильнее звук, но выше задержка.&#10;Порт должен совпадать с портом в приложении на телефоне.</value>
+  </data>
+  <data name="Settings.Language" xml:space="preserve">
+    <value>Язык:</value>
+  </data>
+  <data name="Settings.LockedHint" xml:space="preserve">
+    <value>Отключитесь, чтобы изменить сетевые параметры.</value>
+  </data>
+  <data name="Settings.Port" xml:space="preserve">
+    <value>Порт UDP/TCP:</value>
+  </data>
+  <data name="Settings.Rate" xml:space="preserve">
+    <value>Частота, Гц:</value>
+  </data>
+  <data name="Settings.Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Stats.Live" xml:space="preserve">
+    <value>{0} пак/с   Пакеты: {1:N0}   Потери: {2}   Буфер: {3} мс</value>
+  </data>
+  <data name="Stats.Zero" xml:space="preserve">
+    <value>Пакеты: 0   Потери: 0   Буфер: 0 мс</value>
+  </data>
+  <data name="Status.Disconnected" xml:space="preserve">
+    <value>Отключено</value>
+  </data>
+  <data name="Status.DisconnectedHint" xml:space="preserve">
+    <value>Отключено. Нажмите «Подключиться».</value>
+  </data>
+  <data name="Status.UsbAdbMissing" xml:space="preserve">
+    <value>USB: ADB не найден.</value>
+  </data>
+  <data name="Status.UsbCheckDone" xml:space="preserve">
+    <value>USB: проверка выполнена, результат в журнале.</value>
+  </data>
+  <data name="Status.UsbChecking" xml:space="preserve">
+    <value>USB: проверка ADB…</value>
+  </data>
+  <data name="Status.UsbConfirmRsa" xml:space="preserve">
+    <value>USB: подтвердите RSA-ключ в диалоге на телефоне.</value>
+  </data>
+  <data name="Status.UsbForwardFailed" xml:space="preserve">
+    <value>USB: не удалось создать проброс порта. Смотрите журнал.</value>
+  </data>
+  <data name="Status.UsbOffHint" xml:space="preserve">
+    <value>USB: включите «Отладка по USB» и нажмите «Подключиться».</value>
+  </data>
+  <data name="Status.UsbPhoneNotFound" xml:space="preserve">
+    <value>USB: телефон не найден. Включите «Отладка по USB» и подключите кабель.</value>
+  </data>
+  <data name="Status.UsbPhoneNotReady" xml:space="preserve">
+    <value>USB: телефон не найден или доступ не подтверждён.</value>
+  </data>
+  <data name="Status.UsbServerFailed" xml:space="preserve">
+    <value>USB: не удалось запустить ADB-сервер. Смотрите журнал.</value>
+  </data>
+  <data name="Status.UsbStartingAdb" xml:space="preserve">
+    <value>USB: запуск ADB…</value>
+  </data>
+  <data name="Status.WifiOffHint" xml:space="preserve">
+    <value>Нажмите «Подключиться» — телефон найдётся автоматически.</value>
+  </data>
+  <data name="Tray.Autostart" xml:space="preserve">
+    <value>Автозапуск при входе в Windows</value>
+  </data>
+  <data name="Tray.BalloonText" xml:space="preserve">
+    <value>Программа свёрнута в трей. Микрофон продолжает работать.</value>
+  </data>
+  <data name="Tray.Exit" xml:space="preserve">
+    <value>Выход</value>
+  </data>
+  <data name="Tray.Show" xml:space="preserve">
+    <value>Показать SiB-Mic</value>
+  </data>
+  <data name="Tray.TooltipConnected" xml:space="preserve">
+    <value>SiB-Mic — подключено</value>
+  </data>
+  <data name="Tray.TooltipDisconnected" xml:space="preserve">
+    <value>SiB-Mic — нет подключения</value>
+  </data>
+  <data name="Ui.NoPlaybackDevices" xml:space="preserve">
+    <value>Нет устройств воспроизведения</value>
+  </data>
+  <data name="Usb.CheckAdb" xml:space="preserve">
+    <value>Проверить ADB</value>
+  </data>
+  <data name="Usb.Hint" xml:space="preserve">
+    <value>Включите «Отладка по USB» на телефоне и подключите кабель.</value>
+  </data>
+  <data name="Usb.Note" xml:space="preserve">
+    <value>IP и Wi-Fi не нужны — проброс порта сделает ADB.</value>
+  </data>
+  <data name="Wifi.AutoDiscover" xml:space="preserve">
+    <value>Найти телефон автоматически</value>
+  </data>
+  <data name="Wifi.NotRequired" xml:space="preserve">
+    <value>не требуется</value>
+  </data>
+  <data name="Wifi.PhoneIp" xml:space="preserve">
+    <value>IP телефона:</value>
+  </data>
+  <data name="Wifi.SharedNetworkHint" xml:space="preserve">
+    <value>ПК и телефон должны быть в одной сети Wi-Fi.</value>
+  </data>
+</root>

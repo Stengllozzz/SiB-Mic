@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using SiBMic.Core.Localization;
 
 namespace SiBMic.Core.Protocol;
 
@@ -46,7 +47,7 @@ public static class PacketCodec
         int total = ProtocolConstants.HeaderSize + packet.Payload.Length;
         if (destination.Length < total)
         {
-            throw new ArgumentException($"Буфер слишком мал: нужно {total} байт.", nameof(destination));
+            throw new ArgumentException(L.Format("Protocol.BufferTooSmall", total), nameof(destination));
         }
 
         BinaryPrimitives.WriteUInt32LittleEndian(destination, ProtocolConstants.Magic);
@@ -122,14 +123,14 @@ public static class PacketCodec
 
     public static string DescribeError(PacketDecodeError error) => error switch
     {
-        PacketDecodeError.TooShort => "пакет короче заголовка",
-        PacketDecodeError.BadMagic => "неверная сигнатура (не SiB-Mic)",
-        PacketDecodeError.UnsupportedVersion => "неподдерживаемая версия протокола",
-        PacketDecodeError.InvalidLength => "длина в заголовке не совпадает с размером пакета",
-        PacketDecodeError.PayloadTooLarge => "слишком большой аудиопакет",
-        PacketDecodeError.EmptyPayload => "пустые аудиоданные",
-        PacketDecodeError.OddPayloadLength => "нечётная длина PCM (ожидается 16-bit)",
-        _ => "неизвестная ошибка"
+        PacketDecodeError.TooShort => L.Get("Protocol.Describe.TooShort"),
+        PacketDecodeError.BadMagic => L.Get("Protocol.Describe.BadMagic"),
+        PacketDecodeError.UnsupportedVersion => L.Get("Protocol.Describe.UnsupportedVersion"),
+        PacketDecodeError.InvalidLength => L.Get("Protocol.Describe.InvalidLength"),
+        PacketDecodeError.PayloadTooLarge => L.Get("Protocol.Describe.PayloadTooLarge"),
+        PacketDecodeError.EmptyPayload => L.Get("Protocol.Describe.EmptyPayload"),
+        PacketDecodeError.OddPayloadLength => L.Get("Protocol.Describe.OddPayloadLength"),
+        _ => L.Get("Protocol.Describe.Unknown")
     };
 
     private static void ValidatePayload(byte[] payload)
@@ -138,18 +139,18 @@ public static class PacketCodec
 
         if (payload.Length == 0)
         {
-            throw new ArgumentException("Аудиопакет не может быть пустым.", nameof(payload));
+            throw new ArgumentException(L.Get("Protocol.PayloadEmpty"), nameof(payload));
         }
 
         if (payload.Length > ProtocolConstants.MaxPayloadBytes)
         {
             throw new ArgumentException(
-                $"Аудиопакет больше {ProtocolConstants.MaxPayloadBytes} байт.", nameof(payload));
+                L.Format("Protocol.PayloadTooLarge", ProtocolConstants.MaxPayloadBytes), nameof(payload));
         }
 
         if ((payload.Length & 1) != 0)
         {
-            throw new ArgumentException("PCM 16-bit должен иметь чётную длину.", nameof(payload));
+            throw new ArgumentException(L.Get("Protocol.PayloadOdd"), nameof(payload));
         }
     }
 }

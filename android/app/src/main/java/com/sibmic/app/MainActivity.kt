@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sibmic.app.data.LocalizedContext
 import com.sibmic.app.data.LogRepository
 import com.sibmic.app.ui.AppRoot
 import com.sibmic.app.ui.MainViewModel
@@ -24,7 +25,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        LogRepository.log("Приложение запущено")
+        LogRepository.log(s(R.string.log_app_started))
 
         setContent {
             SiBMicTheme {
@@ -37,9 +38,9 @@ class MainActivity : ComponentActivity() {
                     val granted = result[Manifest.permission.RECORD_AUDIO] ?: checkMicPermission()
                     hasMicPermission = granted
                     if (granted) {
-                        LogRepository.log("Разрешение на микрофон получено")
+                        LogRepository.log(s(R.string.log_mic_permission_granted))
                     } else {
-                        LogRepository.log("Разрешение на микрофон отклонено — передача недоступна")
+                        LogRepository.log(s(R.string.log_mic_permission_denied))
                     }
                 }
 
@@ -56,6 +57,9 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    private fun s(id: Int): String =
+        LocalizedContext.getContext(this).getString(id)
 
     private fun checkMicPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==

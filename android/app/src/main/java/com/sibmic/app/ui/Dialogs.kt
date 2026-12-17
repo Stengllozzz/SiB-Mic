@@ -1,5 +1,8 @@
 package com.sibmic.app.ui
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -16,8 +19,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.sibmic.app.R
 import com.sibmic.app.ui.theme.AccentBlueLight
 import com.sibmic.app.ui.theme.SurfaceDark
 import com.sibmic.app.ui.theme.TextPrimary
@@ -26,17 +31,18 @@ import com.sibmic.app.ui.theme.TextSecondary
 /** Диалог смены порта. */
 @Composable
 fun PortDialog(currentPort: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
+    val context = LocalContext.current
     var text by remember { mutableStateOf(currentPort.toString()) }
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceDark,
-        title = { Text("Изменить порт", color = TextPrimary) },
+        title = { Text(context.getString(R.string.port_dialog_title), color = TextPrimary) },
         text = {
             Column {
                 Text(
-                    text = "Порт должен совпадать с портом в ПК-программе. По умолчанию 5000.",
+                    text = context.getString(R.string.port_dialog_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -48,7 +54,7 @@ fun PortDialog(currentPort: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
                         error = null
                     },
                     singleLine = true,
-                    label = { Text("Порт") },
+                    label = { Text(context.getString(R.string.port_field_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     isError = error != null
                 )
@@ -67,51 +73,64 @@ fun PortDialog(currentPort: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
                 onClick = {
                     val value = text.toIntOrNull()
                     if (value == null || value !in 1..65535) {
-                        error = "Введите число от 1 до 65535"
+                        error = context.getString(R.string.port_invalid_error)
                     } else {
                         onSave(value)
                         onDismiss()
                     }
                 }
             ) {
-                Text("Сохранить", color = AccentBlueLight)
+                Text(context.getString(R.string.action_save), color = AccentBlueLight)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена", color = TextSecondary)
+                Text(context.getString(R.string.action_cancel), color = TextSecondary)
             }
         }
     )
 }
 
+private const val AUTHOR_URL = "https://github.com/Stengllozzz/SiB-Mic"
+
 /** Информация о приложении. */
 @Composable
 fun AboutDialog(version: String, onDismiss: () -> Unit) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceDark,
         title = { Text("SiB-Mic", color = TextPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Версия $version", color = TextSecondary)
                 Text(
-                    "Передаёт звук с микрофона телефона на ПК по Wi-Fi (UDP) или USB (ADB/TCP). " +
-                        "На ПК звук попадает в виртуальный кабель VB-CABLE и используется " +
-                        "как микрофон в Discord, Zoom, OBS и других программах.",
+                    text = context.getString(R.string.about_version, version),
+                    color = TextSecondary
+                )
+                Text(
+                    text = context.getString(R.string.about_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextPrimary
                 )
                 Text(
-                    "Формат: PCM 16-bit mono, 48 кГц. Порт по умолчанию 5000.",
+                    text = context.getString(R.string.about_format),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
+                )
+                Text(
+                    text = context.getString(R.string.developer_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AccentBlueLight,
+                    modifier = Modifier.clickable {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(AUTHOR_URL))
+                        runCatching { context.startActivity(intent) }
+                    }
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Закрыть", color = AccentBlueLight)
+                Text(context.getString(R.string.action_close), color = AccentBlueLight)
             }
         }
     )
@@ -120,19 +139,20 @@ fun AboutDialog(version: String, onDismiss: () -> Unit) {
 /** Первый запуск: объяснение, зачем нужны разрешения. */
 @Composable
 fun PermissionsDialog(onDismiss: () -> Unit, onRequest: () -> Unit) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceDark,
-        title = { Text("Требуемые разрешения", color = TextPrimary) },
+        title = { Text(context.getString(R.string.permissions_title), color = TextPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PermissionLine("Запись аудио (микрофон)")
-                PermissionLine("Доступ к интернету")
-                PermissionLine("Работа в фоне (foreground service)")
-                PermissionLine("Уведомления (Android 13+)")
+                PermissionLine(context.getString(R.string.permission_audio))
+                PermissionLine(context.getString(R.string.permission_internet))
+                PermissionLine(context.getString(R.string.permission_foreground))
+                PermissionLine(context.getString(R.string.permission_notifications))
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Без доступа к микрофону приложение не сможет передавать звук.",
+                    text = context.getString(R.string.permissions_mic_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -145,7 +165,7 @@ fun PermissionsDialog(onDismiss: () -> Unit, onRequest: () -> Unit) {
                     onRequest()
                 }
             ) {
-                Text("ОК", color = AccentBlueLight)
+                Text(context.getString(R.string.action_ok), color = AccentBlueLight)
             }
         }
     )

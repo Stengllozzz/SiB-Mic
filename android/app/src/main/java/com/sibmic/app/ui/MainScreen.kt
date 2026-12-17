@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sibmic.app.R
 import com.sibmic.app.data.Transport
 import com.sibmic.app.net.IpResult
 import com.sibmic.app.service.MicState
@@ -89,7 +90,11 @@ fun MainScreen(
                 title = { Text("SiB-Mic", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onMenu) {
-                        Icon(Icons.Filled.Menu, contentDescription = "Меню", tint = TextPrimary)
+                        Icon(
+                            Icons.Filled.Menu,
+                            contentDescription = context.getString(R.string.menu_content_desc),
+                            tint = TextPrimary
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -122,15 +127,14 @@ fun MainScreen(
                     Spacer(Modifier.height(4.dp))
                     SelectionContainer {
                         Text(
-                            text = "IP не нужен",
+                            text = context.getString(R.string.ip_not_needed),
                             style = MonoTechStyle,
                             color = TextPrimary
                         )
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Включите «Отладка по USB» и подтвердите RSA-ключ на телефоне. " +
-                            "USB-тетеринг не требуется.",
+                        text = context.getString(R.string.usb_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -139,7 +143,7 @@ fun MainScreen(
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "IP-адрес для ПК:",
+                            text = context.getString(R.string.ip_for_pc),
                             style = MaterialTheme.typography.bodyLarge,
                             color = TextSecondary,
                             modifier = Modifier.weight(1f)
@@ -148,17 +152,24 @@ fun MainScreen(
                             onClick = {
                                 ip?.let {
                                     clipboard.setText(AnnotatedString(it.address))
-                                    Toast.makeText(context, "IP скопирован", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.ip_copied),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             },
                             enabled = ip != null
                         ) {
-                            Text("Копировать", color = if (ip != null) AccentBlueSoft else TextSecondary)
+                            Text(
+                                text = context.getString(R.string.copy),
+                                color = if (ip != null) AccentBlueSoft else TextSecondary
+                            )
                         }
                     }
                     SelectionContainer {
                         Text(
-                            text = ip?.address ?: "Нет сети",
+                            text = ip?.address ?: context.getString(R.string.no_network),
                             style = MonoTechStyle,
                             color = if (ip != null) TextPrimary else StatusYellow
                         )
@@ -166,9 +177,9 @@ fun MainScreen(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = if (ip != null) {
-                            "Интерфейс: ${ip.interfaceName}"
+                            context.getString(R.string.interface_label, ip.interfaceName)
                         } else {
-                            "Подключитесь к Wi-Fi сети."
+                            context.getString(R.string.connect_wifi)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
@@ -184,7 +195,11 @@ fun MainScreen(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Порт:", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
+                Text(
+                    text = context.getString(R.string.port_label),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = TextSecondary
+                )
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = port.toString(),
@@ -223,7 +238,9 @@ fun MainScreen(
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
             ) {
                 Text(
-                    text = if (micState.running) "Стоп" else "Старт",
+                    text = context.getString(
+                        if (micState.running) R.string.action_stop else R.string.action_start
+                    ),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -232,7 +249,7 @@ fun MainScreen(
             // Выбор интерфейса
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Интерфейс для передачи на ПК",
+                    text = context.getString(R.string.transport_section_title),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -242,17 +259,19 @@ fun MainScreen(
                     onSelect = onTransportChange
                 )
                 Text(
-                    text = if (transport == Transport.USB) {
-                        "USB (ADB): IP и USB-тетеринг не нужны. Включите «Отладка по USB»."
-                    } else {
-                        "Wi-Fi: телефон и ПК в одной сети. IP вводить не нужно — работает автопоиск."
-                    },
+                    text = context.getString(
+                        if (transport == Transport.USB) {
+                            R.string.transport_usb_desc
+                        } else {
+                            R.string.transport_wifi_desc
+                        }
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
                 if (micState.running) {
                     Text(
-                        text = "Чтобы сменить интерфейс, сначала нажмите «Стоп».",
+                        text = context.getString(R.string.transport_change_stop_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = StatusYellow
                     )
@@ -261,7 +280,7 @@ fun MainScreen(
 
             if (ip == null && transport == Transport.WIFI) {
                 TextButton(onClick = onRefreshIp) {
-                    Text("Обновить IP", color = AccentBlueSoft)
+                    Text(context.getString(R.string.refresh_ip), color = AccentBlueSoft)
                 }
             }
 
@@ -278,34 +297,28 @@ fun MainScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Как подключиться",
+                        text = context.getString(R.string.how_to_connect),
                         style = MaterialTheme.typography.titleMedium,
                         color = TextPrimary
                     )
                     Text(
-                        text = if (transport == Transport.USB) {
-                            "1. Нажмите «Старт» — приложение откроет TCP-порт для ADB."
-                        } else {
-                            "1. Нажмите «Старт» — приложение откроет UDP-порт."
-                        },
+                        text = context.getString(
+                            if (transport == Transport.USB) R.string.step_1_usb else R.string.step_1_wifi
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
                     Text(
-                        text = if (transport == Transport.USB) {
-                            "2. Подключите кабель и включите на телефоне «Отладка по USB»."
-                        } else {
-                            "2. В ПК-программе SiB-Mic нажмите «Подключиться» — телефон найдётся автоматически."
-                        },
+                        text = context.getString(
+                            if (transport == Transport.USB) R.string.step_2_usb else R.string.step_2_wifi
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
                     Text(
-                        text = if (transport == Transport.USB) {
-                            "3. В ПК-программе выберите «USB (ADB)» и нажмите «Подключиться» — проброс создастся сам."
-                        } else {
-                            "3. ПК пришлёт пакет-рукопожатие, после чего телефон начнёт передачу звука."
-                        },
+                        text = context.getString(
+                            if (transport == Transport.USB) R.string.step_3_usb else R.string.step_3_wifi
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
@@ -319,12 +332,16 @@ private val AccentBlueSoft = Color(0xFF8FB0CF)
 
 @Composable
 private fun StatusLine(state: MicState) {
+    val context = LocalContext.current
     val (dotColor, text) = when {
-        state.error != null -> StatusRed to "Ошибка: ${state.error}"
-        !state.running -> TextSecondary to "Остановлено"
-        state.sending && state.peer != null -> StatusGreen to "Передача идёт · ${state.peer}"
-        state.peer != null -> StatusYellow to "Ожидание пакетов от ПК (${state.peer})"
-        else -> StatusYellow to "Ожидание ПК: нажмите «Подключиться» в программе на ПК"
+        state.error != null -> StatusRed to
+            context.getString(R.string.status_error, state.error.orEmpty())
+        !state.running -> TextSecondary to context.getString(R.string.status_stopped)
+        state.sending && state.peer != null -> StatusGreen to
+            context.getString(R.string.status_sending, state.peer.orEmpty())
+        state.peer != null -> StatusYellow to
+            context.getString(R.string.status_waiting_peer, state.peer.orEmpty())
+        else -> StatusYellow to context.getString(R.string.status_waiting)
     }
 
     Row(
@@ -395,6 +412,7 @@ private fun TransportSwitch(
 
 @Composable
 private fun PermissionWarning(onRequest: () -> Unit) {
+    val context = LocalContext.current
     Card(
         colors = CardDefaults.cardColors(containerColor = SurfaceElevated),
         shape = RoundedCornerShape(8.dp),
@@ -405,17 +423,21 @@ private fun PermissionWarning(onRequest: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = "Нет доступа к микрофону",
+                text = context.getString(R.string.mic_permission_missing_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = StatusYellow
             )
             Text(
-                text = "Без разрешения на запись звука передача невозможна.",
+                text = context.getString(R.string.mic_permission_missing_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary
             )
             TextButton(onClick = onRequest, modifier = Modifier.align(Alignment.End)) {
-                Text("Запросить снова", color = AccentBlueSoft, textAlign = TextAlign.End)
+                Text(
+                    text = context.getString(R.string.request_again),
+                    color = AccentBlueSoft,
+                    textAlign = TextAlign.End
+                )
             }
         }
     }

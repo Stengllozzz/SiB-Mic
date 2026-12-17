@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SiBMic.Core.Localization;
 using SiBMic.Core.Logging;
 
 namespace SiBMic.Core.Settings;
@@ -46,7 +47,7 @@ public sealed class SettingsStore
         }
         catch (Exception ex)
         {
-            log.Warn($"Не удалось прочитать настройки ({FilePath}): {ex.Message}. Используются значения по умолчанию.");
+            log.Warn(L.Format("Settings.ReadFailed", FilePath, ex.Message));
             return new AppSettings();
         }
     }
@@ -71,7 +72,7 @@ public sealed class SettingsStore
         }
         catch (Exception ex)
         {
-            log.Warn($"Не удалось сохранить настройки: {ex.Message}");
+            log.Warn(L.Format("Settings.SaveFailed", ex.Message));
             return false;
         }
     }

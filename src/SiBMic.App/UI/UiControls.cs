@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
+using SiBMic.App.Localization;
 using SiBMic.Core.Audio;
 
 namespace SiBMic.App.UI;
@@ -647,7 +648,7 @@ public sealed class DeviceSelector : Control
             g.DrawPath(pen, path);
         }
 
-        string text = SelectedDevice?.Name ?? "Нет устройств воспроизведения";
+        string text = SelectedDevice?.Name ?? L.Get("Ui.NoPlaybackDevices");
         Color textColor = Enabled ? (SelectedDevice is null ? Theme.TextMuted : Theme.TextPrimary) : Theme.TextMuted;
 
         var chevronBounds = new Rectangle(Width - 26, 0, 20, Height);

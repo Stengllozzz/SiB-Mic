@@ -18,6 +18,9 @@ public sealed class AppSettings
 
     public TransportKind Transport { get; set; } = TransportKind.WiFi;
 
+    /// <summary>Язык интерфейса: "ru" или "en". null — ещё не выбран, берём язык системы.</summary>
+    public string? Language { get; set; }
+
     public int Port { get; set; } = ProtocolConstants.DefaultPort;
 
     public int SampleRate { get; set; } = ProtocolConstants.StandardSampleRate;
@@ -37,6 +40,13 @@ public sealed class AppSettings
         {
             Transport = TransportKind.WiFi;
         }
+
+        Language = Language?.Trim().ToLowerInvariant() switch
+        {
+            "ru" => "ru",
+            "en" => "en",
+            _ => null
+        };
 
         if (Port is < 1024 or > 65535)
         {

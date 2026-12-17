@@ -1,7 +1,10 @@
 package com.sibmic.app.net
 
+import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import com.sibmic.app.R
+import com.sibmic.app.data.LocalizedContext
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -20,6 +23,7 @@ import java.net.SocketTimeoutException
  * на паузу, но TCP-соединение и сервер продолжают работать.
  */
 class TcpTransport(
+    private val context: Context,
     private val listenPort: Int,
     private val log: (String) -> Unit,
     private val onPeerState: (peer: String?, sending: Boolean) -> Unit,
@@ -43,6 +47,9 @@ class TcpTransport(
     private var sequence = 1
     private val packetBuffer = ByteArray(PacketCodec.HEADER_SIZE + PacketCodec.MAX_PAYLOAD)
 
+    private fun s(id: Int, vararg args: Any): String =
+        LocalizedContext.getContext(context).getString(id, *args)
+
     override fun start() {
         if (running) return
 
@@ -53,7 +60,7 @@ class TcpTransport(
                 soTimeout = 500
             }
         } catch (e: Exception) {
-            Log.e("SiBMic", "Не удалось занять TCP-порт $listenPort", e)
+            Log.e("SiBMic", s(R.string.log_tcp_port_busy, listenPort), e)
             throw e
         }
 
@@ -64,7 +71,7 @@ class TcpTransport(
             start()
         }
 
-        log("TCP-сервер открыт на 0.0.0.0:$listenPort, ожидание ПК (adb forward)")
+        log(s(R.string.log_tcp_server_open, listenPort))
     }
 
     override fun sendFrame(pcm: ByteArray, length: Int) {
@@ -84,7 +91,7 @@ class TcpTransport(
                 socket.getOutputStream().write(packetBuffer, 0, total)
                 socket.getOutputStream().flush()
             } catch (e: Exception) {
-                log("Ошибка отправки TCP: ${e.message}")
+                log(s(R.string.log_tcp_send_error, e.message.orEmpty()))
                 // Закрываем сокет, чтобы read-поток сразу завершил соединение.
                 runCatching { socket.close() }
             }
@@ -109,7 +116,7 @@ class TcpTransport(
         acceptThread = null
         readThread = null
 
-        log("TCP-сервер закрыт")
+        log(s(R.string.log_tcp_server_closed))
         onPeerState(null, false)
     }
 
@@ -121,7 +128,7 @@ class TcpTransport(
                 continue
             } catch (e: Exception) {
                 if (running) {
-                    log("Ошибка ожидания TCP-подключения: ${e.message}")
+                    log(s(R.string.log_tcp_accept_error, e.message.orEmpty()))
                     SystemClock.sleep(300)
                 }
                 continue
@@ -138,13 +145,13 @@ class TcpTransport(
             socket.sendBufferSize = 256 * 1024
             socket.soTimeout = 500
         } catch (e: Exception) {
-            log("Не удалось настроить TCP-сокет: ${e.message}")
+            log(s(R.string.log_tcp_socket_config_failed, e.message.orEmpty()))
         }
 
         client = socket
         sending = false
         lastPeerPacketAt = SystemClock.elapsedRealtime()
-        log("ПК подключён по TCP (${socket.inetAddress?.hostAddress ?: "127.0.0.1"})")
+        log(s(R.string.log_pc_connected_tcp, socket.inetAddress?.hostAddress ?: "127.0.0.1"))
 
         val thread = Thread({ readLoop(socket) }, "SiBMic-TcpRead").apply {
             priority = Thread.NORM_PRIORITY + 1
@@ -175,12 +182,12 @@ class TcpTransport(
                 if (!sending) {
                     sending = true
                     onPeerState(PEER_LABEL, true)
-                    log("Получен PING от ПК — начинаю передачу звука по USB")
+                    log(s(R.string.log_tcp_ping_received))
                 }
             }
         } catch (e: Exception) {
             if (running && !socket.isClosed) {
-                log("Ошибка приёма TCP: ${e.message}")
+                log(s(R.string.log_tcp_receive_error, e.message.orEmpty()))
             }
         } finally {
             synchronized(writeLock) {
@@ -192,7 +199,7 @@ class TcpTransport(
 
             runCatching { socket.close() }
             onPeerState(null, false)
-            log("USB: TCP-соединение закрыто, жду переподключения")
+            log(s(R.string.log_tcp_connection_closed))
         }
     }
 
@@ -202,7 +209,7 @@ class TcpTransport(
 
         sending = false
         onPeerState(PEER_LABEL, false)
-        log("ПК не присылает данные ${PEER_TIMEOUT_MS / 1000} с — передача приостановлена, соединение сохранено")
+        log(s(R.string.log_tcp_timeout, (PEER_TIMEOUT_MS / 1000).toInt()))
     }
 
     companion object {

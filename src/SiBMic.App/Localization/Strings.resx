@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About.Author" xml:space="preserve">
+    <value>Developed by Stengllozzz • GitHub</value>
+  </data>
+  <data name="Action.Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Action.Disconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="Action.Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Action.Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Action.Searching" xml:space="preserve">
+    <value>Searching…</value>
+  </data>
+  <data name="App.Subtitle" xml:space="preserve">
+    <value>Microphone for PC</value>
+  </data>
+  <data name="Audio.Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Audio.Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Audio.OutputDevice" xml:space="preserve">
+    <value>Output device</value>
+  </data>
+  <data name="Audio.VbCableFound" xml:space="preserve">
+    <value>VB-CABLE found — select "CABLE Output" in the app.</value>
+  </data>
+  <data name="Audio.VbCableMissing" xml:space="preserve">
+    <value>VB-CABLE not found — sound will play through speakers.</value>
+  </data>
+  <data name="Describe.TargetAny" xml:space="preserve">
+    <value>any IP</value>
+  </data>
+  <data name="Describe.TargetAuto" xml:space="preserve">
+    <value>auto-discovery</value>
+  </data>
+  <data name="Describe.TargetUsb" xml:space="preserve">
+    <value>USB (ADB) 127.0.0.1</value>
+  </data>
+  <data name="Dialog.ConnectionErrorTitle" xml:space="preserve">
+    <value>SiB-Mic — connection error</value>
+  </data>
+  <data name="Dialog.UsbTitle" xml:space="preserve">
+    <value>SiB-Mic — USB</value>
+  </data>
+  <data name="Error.AdbMissing" xml:space="preserve">
+    <value>ADB not found. Reinstall SiB-Mic (ADB is included in the installer) or place platform-tools\adb.exe next to the program.</value>
+  </data>
+  <data name="Error.AudioDevice" xml:space="preserve">
+    <value>Could not open the audio device. Check that "CABLE Input" is selected and VB-CABLE is installed correctly.&#10;&#10;{0}</value>
+  </data>
+  <data name="Error.FileAccess" xml:space="preserve">
+    <value>No access to the settings or log file.&#10;&#10;{0}</value>
+  </data>
+  <data name="Error.InvalidIpv4" xml:space="preserve">
+    <value>Enter a valid phone IPv4 address, for example 192.168.1.50.&#10;Or enable "Find phone automatically".</value>
+  </data>
+  <data name="Error.Network" xml:space="preserve">
+    <value>Network error: {0} ({1})</value>
+  </data>
+  <data name="Error.PortAccess" xml:space="preserve">
+    <value>No access to the port. Try another port or run the app as administrator.</value>
+  </data>
+  <data name="Error.PortInUse" xml:space="preserve">
+    <value>The UDP port is already in use by another program. Choose another port in Settings.</value>
+  </data>
+  <data name="Error.SelectOutputDevice" xml:space="preserve">
+    <value>Select an output device. For a virtual microphone this is "CABLE Input (VB-Audio Virtual Cable)".</value>
+  </data>
+  <data name="Footer.HideToTray" xml:space="preserve">
+    <value>Minimize to tray</value>
+  </data>
+  <data name="Footer.Log" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="Footer.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Level.Decibels" xml:space="preserve">
+    <value>{0} dB</value>
+  </data>
+  <data name="Log.AdbRemoveForwardError" xml:space="preserve">
+    <value>ADB: failed to remove the port forward: {0}</value>
+  </data>
+  <data name="Log.AutostartDisabled" xml:space="preserve">
+    <value>Autostart disabled.</value>
+  </data>
+  <data name="Log.AutostartEnabled" xml:space="preserve">
+    <value>Autostart enabled.</value>
+  </data>
+  <data name="Log.AutostartFailed" xml:space="preserve">
+    <value>Could not change autostart in the registry.</value>
+  </data>
+  <data name="Log.Disconnected" xml:space="preserve">
+    <value>Disconnected.</value>
+  </data>
+  <data name="Log.EngineStartFailed" xml:space="preserve">
+    <value>Failed to start receiving: {0}</value>
+  </data>
+  <data name="Log.EngineStopError" xml:space="preserve">
+    <value>Engine stop error: {0}</value>
+  </data>
+  <data name="Log.LanguageChanged" xml:space="preserve">
+    <value>Interface language changed.</value>
+  </data>
+  <data name="Log.LogFile" xml:space="preserve">
+    <value>Log: {0}</value>
+  </data>
+  <data name="Log.LogSaved" xml:space="preserve">
+    <value>Log saved: {0}</value>
+  </data>
+  <data name="Log.NoRenderDevices" xml:space="preserve">
+    <value>No Windows playback devices found.</value>
+  </data>
+  <data name="Log.OpenLinkFailed" xml:space="preserve">
+    <value>Could not open the link: {0}</value>
+  </data>
+  <data name="Log.Receiving" xml:space="preserve">
+    <value>Receiving: {0}:{1}, {2} Hz, buffer {3} ms.</value>
+  </data>
+  <data name="Log.SaveLogFailed" xml:space="preserve">
+    <value>Could not save the log.</value>
+  </data>
+  <data name="Log.Settings" xml:space="preserve">
+    <value>Settings: {0}</value>
+  </data>
+  <data name="Log.SettingsSaved" xml:space="preserve">
+    <value>Settings: port {0}, {1} Hz, buffer {2} ms.</value>
+  </data>
+  <data name="Log.Started" xml:space="preserve">
+    <value>SiB-Mic {0} started.</value>
+  </data>
+  <data name="Log.ToggleAudioError" xml:space="preserve">
+    <value>Audio toggle error: {0}</value>
+  </data>
+  <data name="Log.UiError" xml:space="preserve">
+    <value>UI error: {0}</value>
+  </data>
+  <data name="Log.UsbNormalDevice" xml:space="preserve">
+    <value>A regular playback device is selected: sound will be heard through the speakers, not the microphone.</value>
+  </data>
+  <data name="Log.VbCableMissing" xml:space="preserve">
+    <value>VB-CABLE not found. For a virtual microphone, install VB-CABLE and restart the PC.</value>
+  </data>
+  <data name="LogForm.Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="LogForm.Error" xml:space="preserve">
+    <value>ERROR</value>
+  </data>
+  <data name="LogForm.FileUnavailable" xml:space="preserve">
+    <value>File log unavailable</value>
+  </data>
+  <data name="LogForm.Filter" xml:space="preserve">
+    <value>Text file (*.txt)|*.txt|All files (*.*)|*.*</value>
+  </data>
+  <data name="LogForm.Info" xml:space="preserve">
+    <value>INFO</value>
+  </data>
+  <data name="LogForm.MessageTitle" xml:space="preserve">
+    <value>SiB Mic</value>
+  </data>
+  <data name="LogForm.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="LogForm.SaveDialogTitle" xml:space="preserve">
+    <value>Save SiB Mic log</value>
+  </data>
+  <data name="LogForm.SaveFailed" xml:space="preserve">
+    <value>Could not save the log.</value>
+  </data>
+  <data name="LogForm.Title" xml:space="preserve">
+    <value>SiB Mic log</value>
+  </data>
+  <data name="LogForm.Warning" xml:space="preserve">
+    <value>WARNING</value>
+  </data>
+  <data name="Pill.Checking" xml:space="preserve">
+    <value>Checking</value>
+  </data>
+  <data name="Pill.Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Pill.Disconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="Pill.Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Pill.Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Pill.NoSignal" xml:space="preserve">
+    <value>No signal</value>
+  </data>
+  <data name="Pill.Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Pill.Searching" xml:space="preserve">
+    <value>Searching</value>
+  </data>
+  <data name="Pill.Waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Program.ErrorMessage" xml:space="preserve">
+    <value>An error occurred:&#10;&#10;{0}</value>
+  </data>
+  <data name="Program.ErrorTitle" xml:space="preserve">
+    <value>SiB-Mic — error</value>
+  </data>
+  <data name="Program.UnknownError" xml:space="preserve">
+    <value>Unknown error</value>
+  </data>
+  <data name="Settings.Buffer" xml:space="preserve">
+    <value>Buffer, ms:</value>
+  </data>
+  <data name="Settings.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Settings.Hint" xml:space="preserve">
+    <value>A larger buffer gives more stable sound but higher latency.&#10;The port must match the port in the phone app.</value>
+  </data>
+  <data name="Settings.Language" xml:space="preserve">
+    <value>Language:</value>
+  </data>
+  <data name="Settings.LockedHint" xml:space="preserve">
+    <value>Disconnect to change network settings.</value>
+  </data>
+  <data name="Settings.Port" xml:space="preserve">
+    <value>UDP/TCP port:</value>
+  </data>
+  <data name="Settings.Rate" xml:space="preserve">
+    <value>Sample rate, Hz:</value>
+  </data>
+  <data name="Settings.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Stats.Live" xml:space="preserve">
+    <value>{0} pkt/s   Packets: {1:N0}   Lost: {2}   Buffer: {3} ms</value>
+  </data>
+  <data name="Stats.Zero" xml:space="preserve">
+    <value>Packets: 0   Lost: 0   Buffer: 0 ms</value>
+  </data>
+  <data name="Status.Disconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="Status.DisconnectedHint" xml:space="preserve">
+    <value>Disconnected. Click "Connect".</value>
+  </data>
+  <data name="Status.UsbAdbMissing" xml:space="preserve">
+    <value>USB: ADB not found.</value>
+  </data>
+  <data name="Status.UsbCheckDone" xml:space="preserve">
+    <value>USB: check complete; the result is in the log.</value>
+  </data>
+  <data name="Status.UsbChecking" xml:space="preserve">
+    <value>USB: checking ADB…</value>
+  </data>
+  <data name="Status.UsbConfirmRsa" xml:space="preserve">
+    <value>USB: confirm the RSA key on the phone.</value>
+  </data>
+  <data name="Status.UsbForwardFailed" xml:space="preserve">
+    <value>USB: failed to create the port forward. See the log.</value>
+  </data>
+  <data name="Status.UsbOffHint" xml:space="preserve">
+    <value>USB: enable USB debugging and click "Connect".</value>
+  </data>
+  <data name="Status.UsbPhoneNotFound" xml:space="preserve">
+    <value>USB: phone not found. Enable USB debugging and connect the cable.</value>
+  </data>
+  <data name="Status.UsbPhoneNotReady" xml:space="preserve">
+    <value>USB: phone not found or access not confirmed.</value>
+  </data>
+  <data name="Status.UsbServerFailed" xml:space="preserve">
+    <value>USB: failed to start the ADB server. See the log.</value>
+  </data>
+  <data name="Status.UsbStartingAdb" xml:space="preserve">
+    <value>USB: starting ADB…</value>
+  </data>
+  <data name="Status.WifiOffHint" xml:space="preserve">
+    <value>Click "Connect" — the phone will be found automatically.</value>
+  </data>
+  <data name="Tray.Autostart" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Tray.BalloonText" xml:space="preserve">
+    <value>The app is minimized to the tray. The microphone keeps working.</value>
+  </data>
+  <data name="Tray.Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Tray.Show" xml:space="preserve">
+    <value>Show SiB-Mic</value>
+  </data>
+  <data name="Tray.TooltipConnected" xml:space="preserve">
+    <value>SiB-Mic — connected</value>
+  </data>
+  <data name="Tray.TooltipDisconnected" xml:space="preserve">
+    <value>SiB-Mic — not connected</value>
+  </data>
+  <data name="Ui.NoPlaybackDevices" xml:space="preserve">
+    <value>No playback devices</value>
+  </data>
+  <data name="Usb.CheckAdb" xml:space="preserve">
+    <value>Check ADB</value>
+  </data>
+  <data name="Usb.Hint" xml:space="preserve">
+    <value>Enable USB debugging on the phone and connect the cable.</value>
+  </data>
+  <data name="Usb.Note" xml:space="preserve">
+    <value>No IP or Wi-Fi needed — ADB forwards the port.</value>
+  </data>
+  <data name="Wifi.AutoDiscover" xml:space="preserve">
+    <value>Find phone automatically</value>
+  </data>
+  <data name="Wifi.NotRequired" xml:space="preserve">
+    <value>not required</value>
+  </data>
+  <data name="Wifi.PhoneIp" xml:space="preserve">
+    <value>Phone IP:</value>
+  </data>
+  <data name="Wifi.SharedNetworkHint" xml:space="preserve">
+    <value>The PC and phone must be on the same Wi-Fi network.</value>
+  </data>
+</root>

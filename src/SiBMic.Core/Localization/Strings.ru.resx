@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Settings.ReadFailed" xml:space="preserve">
+    <value>Не удалось прочитать настройки ({0}): {1}. Используются значения по умолчанию.</value>
+  </data>
+  <data name="Settings.SaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить настройки: {0}</value>
+  </data>
+  <data name="Audio.Device.NameReadFailed" xml:space="preserve">
+    <value>Не удалось прочитать имя аудиоустройства: {0}</value>
+  </data>
+  <data name="Audio.Device.ListFailed" xml:space="preserve">
+    <value>Не удалось получить список устройств воспроизведения: {0}</value>
+  </data>
+  <data name="Audio.Output.SampleRateRange" xml:space="preserve">
+    <value>Частота должна быть в диапазоне 8000..192000 Гц.</value>
+  </data>
+  <data name="Audio.Output.BufferRange" xml:space="preserve">
+    <value>Буфер должен быть в диапазоне 20..5000 мс.</value>
+  </data>
+  <data name="Audio.Output.AlreadyRunning" xml:space="preserve">
+    <value>Аудиовыход уже запущен.</value>
+  </data>
+  <data name="Audio.Output.PlaybackStoppedError" xml:space="preserve">
+    <value>Аудиовыход остановлен с ошибкой: {0}</value>
+  </data>
+  <data name="Audio.Output.Opened" xml:space="preserve">
+    <value>Аудиовыход открыт: «{0}», {1} Гц, PCM 16-bit mono (буфер {2} мс).</value>
+  </data>
+  <data name="Audio.Output.BufferOverflow" xml:space="preserve">
+    <value>Аудиобуфер переполнен ({0} раз): пакеты отбрасываются. Увеличьте буфер или проверьте сеть.</value>
+  </data>
+  <data name="Audio.Output.AddFailed" xml:space="preserve">
+    <value>Не удалось добавить аудио в буфер: {0}</value>
+  </data>
+  <data name="Audio.Output.StopError" xml:space="preserve">
+    <value>Ошибка остановки WASAPI: {0}</value>
+  </data>
+  <data name="Audio.Output.DisposeError" xml:space="preserve">
+    <value>Ошибка освобождения WASAPI: {0}</value>
+  </data>
+  <data name="Audio.Output.Stopped" xml:space="preserve">
+    <value>Аудиовыход остановлен.</value>
+  </data>
+  <data name="Audio.Output.SavedDeviceUnavailable" xml:space="preserve">
+    <value>Сохранённое аудиоустройство недоступно. Используется устройство по умолчанию.</value>
+  </data>
+  <data name="Audio.Output.SavedDeviceOpenFailed" xml:space="preserve">
+    <value>Не удалось открыть сохранённое аудиоустройство: {0}</value>
+  </data>
+  <data name="Audio.Output.CommunicationDeviceUnavailable" xml:space="preserve">
+    <value>Устройство связи по умолчанию недоступно: {0}</value>
+  </data>
+  <data name="Audio.Jitter.SequenceReset" xml:space="preserve">
+    <value>Нумерация пакетов сброшена отправителем — jitter-буфер пересинхронизирован.</value>
+  </data>
+  <data name="Audio.Jitter.FrameOutputError" xml:space="preserve">
+    <value>Ошибка вывода аудиокадра: {0}</value>
+  </data>
+  <data name="Audio.Jitter.PumpError" xml:space="preserve">
+    <value>Ошибка jitter-буфера: {0}</value>
+  </data>
+  <data name="Audio.Jitter.LossWarning" xml:space="preserve">
+    <value>Jitter-буфер: пропущено {0} пакет(ов) — вероятны потери в сети.</value>
+  </data>
+  <data name="Protocol.BufferTooSmall" xml:space="preserve">
+    <value>Буфер слишком мал: нужно {0} байт.</value>
+  </data>
+  <data name="Protocol.Describe.TooShort" xml:space="preserve">
+    <value>пакет короче заголовка</value>
+  </data>
+  <data name="Protocol.Describe.BadMagic" xml:space="preserve">
+    <value>неверная сигнатура (не SiB-Mic)</value>
+  </data>
+  <data name="Protocol.Describe.UnsupportedVersion" xml:space="preserve">
+    <value>неподдерживаемая версия протокола</value>
+  </data>
+  <data name="Protocol.Describe.InvalidLength" xml:space="preserve">
+    <value>длина в заголовке не совпадает с размером пакета</value>
+  </data>
+  <data name="Protocol.Describe.PayloadTooLarge" xml:space="preserve">
+    <value>слишком большой аудиопакет</value>
+  </data>
+  <data name="Protocol.Describe.EmptyPayload" xml:space="preserve">
+    <value>пустые аудиоданные</value>
+  </data>
+  <data name="Protocol.Describe.OddPayloadLength" xml:space="preserve">
+    <value>нечётная длина PCM (ожидается 16-bit)</value>
+  </data>
+  <data name="Protocol.Describe.Unknown" xml:space="preserve">
+    <value>неизвестная ошибка</value>
+  </data>
+  <data name="Protocol.PayloadEmpty" xml:space="preserve">
+    <value>Аудиопакет не может быть пустым.</value>
+  </data>
+  <data name="Protocol.PayloadTooLarge" xml:space="preserve">
+    <value>Аудиопакет больше {0} байт.</value>
+  </data>
+  <data name="Protocol.PayloadOdd" xml:space="preserve">
+    <value>PCM 16-bit должен иметь чётную длину.</value>
+  </data>
+  <data name="Engine.PortRange" xml:space="preserve">
+    <value>Порт должен быть в диапазоне 1..65535.</value>
+  </data>
+  <data name="Engine.SampleRateInvalid" xml:space="preserve">
+    <value>Некорректная частота дискретизации.</value>
+  </data>
+  <data name="Engine.BufferRange" xml:space="preserve">
+    <value>Буфер должен быть в диапазоне 20..2000 мс.</value>
+  </data>
+  <data name="Engine.AlreadyRunning" xml:space="preserve">
+    <value>Приём уже запущен.</value>
+  </data>
+  <data name="Engine.ProbeUsb" xml:space="preserve">
+    <value>USB (ADB): PING раз в секунду на 127.0.0.1:{0}.</value>
+  </data>
+  <data name="Engine.ProbeBroadcast" xml:space="preserve">
+    <value>Автопоиск: широковещательное рукопожатие "{0}" на порт {1}.</value>
+  </data>
+  <data name="Engine.ProbeTarget" xml:space="preserve">
+    <value>Рукопожатие: отправляю "{0}" на {1}.</value>
+  </data>
+  <data name="Engine.Started" xml:space="preserve">
+    <value>Приём запущен.</value>
+  </data>
+  <data name="Engine.AudioResumed" xml:space="preserve">
+    <value>Вывод звука возобновлён.</value>
+  </data>
+  <data name="Engine.AudioResumeFailed" xml:space="preserve">
+    <value>Не удалось возобновить аудиовыход: {0}</value>
+  </data>
+  <data name="Engine.AudioOutputError" xml:space="preserve">
+    <value>Ошибка аудиовыхода: {0}</value>
+  </data>
+  <data name="Engine.WaitingPackets" xml:space="preserve">
+    <value>Ожидание аудиопакетов...</value>
+  </data>
+  <data name="Engine.Paused" xml:space="preserve">
+    <value>Пауза: звук не выводится, UDP-порт продолжает слушаться.</value>
+  </data>
+  <data name="Engine.ReceiverStopError" xml:space="preserve">
+    <value>Ошибка остановки приёмника: {0}</value>
+  </data>
+  <data name="Engine.JitterDisposeError" xml:space="preserve">
+    <value>Ошибка jitter-буфера: {0}</value>
+  </data>
+  <data name="Engine.AudioDisposeError" xml:space="preserve">
+    <value>Ошибка аудиовыхода: {0}</value>
+  </data>
+  <data name="Engine.Stopped" xml:space="preserve">
+    <value>Отключено.</value>
+  </data>
+  <data name="Engine.Connected" xml:space="preserve">
+    <value>Подключено: {0} → «{1}»</value>
+  </data>
+  <data name="Engine.WaitingData" xml:space="preserve">
+    <value>Ожидание данных от телефона… ({0} с без пакетов)</value>
+  </data>
+  <data name="Engine.ConnectionLost" xml:space="preserve">
+    <value>Связь потеряна: нет пакетов {0} с. Проверьте телефон, кабель/ADB и Wi-Fi — приём продолжается автоматически.</value>
+  </data>
+  <data name="Engine.StatsLoopError" xml:space="preserve">
+    <value>Ошибка в цикле статистики: {0}</value>
+  </data>
+  <data name="Engine.ProbeError" xml:space="preserve">
+    <value>Ошибка рукопожатия: {0}</value>
+  </data>
+  <data name="Engine.StatusHandlerError" xml:space="preserve">
+    <value>Ошибка обработчика статуса: {0}</value>
+  </data>
+  <data name="Engine.WaitingUsb" xml:space="preserve">
+    <value>USB (ADB): ожидание соединения на порту {0}. На телефоне выберите USB и нажмите «Старт».</value>
+  </data>
+  <data name="Engine.WaitingAutoDiscover" xml:space="preserve">
+    <value>Автопоиск телефона на UDP-порту {0}. Нажмите «Старт» в приложении на телефоне — адрес определится сам.</value>
+  </data>
+  <data name="Engine.AnyAddress" xml:space="preserve">
+    <value>любого адреса</value>
+  </data>
+  <data name="Engine.WaitingFrom" xml:space="preserve">
+    <value>Ожидание пакетов от {0} на UDP-порту {1}. Запустите отправитель на телефоне.</value>
+  </data>
+  <data name="Engine.InvalidSourceIp" xml:space="preserve">
+    <value>Некорректный IPv4-адрес телефона: {0}.</value>
+  </data>
+  <data name="Udp.PortRange" xml:space="preserve">
+    <value>Порт должен быть в диапазоне 1..65535.</value>
+  </data>
+  <data name="Udp.AlreadyRunning" xml:space="preserve">
+    <value>UDP-приёмник уже запущен.</value>
+  </data>
+  <data name="Udp.InvalidIp" xml:space="preserve">
+    <value>Некорректный IPv4-адрес: {0}.</value>
+  </data>
+  <data name="Udp.OpenedAny" xml:space="preserve">
+    <value>UDP-порт {0} открыт. Фильтр по IP отключён (принимаются пакеты с любого адреса).</value>
+  </data>
+  <data name="Udp.OpenedFrom" xml:space="preserve">
+    <value>UDP-порт {0} открыт. Ожидаем пакеты от {1}.</value>
+  </data>
+  <data name="Udp.CloseError" xml:space="preserve">
+    <value>Ошибка при закрытии UDP-сокета: {0}</value>
+  </data>
+  <data name="Udp.ThreadStopError" xml:space="preserve">
+    <value>Ошибка при остановке потока приёмника: {0}</value>
+  </data>
+  <data name="Udp.Stopped" xml:space="preserve">
+    <value>UDP-приём остановлен.</value>
+  </data>
+  <data name="Udp.ProbeSendFailed" xml:space="preserve">
+    <value>Не удалось отправить рукопожатие на {0}: {1}</value>
+  </data>
+  <data name="Udp.BroadcastSendFailed" xml:space="preserve">
+    <value>Широковещательный пакет на {0} не отправлен: {1}</value>
+  </data>
+  <data name="Udp.ReceiveError" xml:space="preserve">
+    <value>Ошибка UDP-приёма: {0} ({1}). Повтор через 100 мс.</value>
+  </data>
+  <data name="Udp.ReceiveErrorRepeated" xml:space="preserve">
+    <value>Ошибки UDP-приёма повторяются: {0}.</value>
+  </data>
+  <data name="Udp.UnexpectedError" xml:space="preserve">
+    <value>Неожиданная ошибка UDP-приёма: {0}</value>
+  </data>
+  <data name="Udp.ForeignPacket" xml:space="preserve">
+    <value>Пакет с чужого адреса {0} проигнорирован (ожидается {1}).</value>
+  </data>
+  <data name="Udp.ForeignRepeated" xml:space="preserve">
+    <value>Пакеты с чужого адреса игнорируются, всего: {0}.</value>
+  </data>
+  <data name="Udp.MalformedPacket" xml:space="preserve">
+    <value>Отброшен некорректный пакет от {0}: {1}.</value>
+  </data>
+  <data name="Udp.MalformedRepeated" xml:space="preserve">
+    <value>Некорректные пакеты: {0}.</value>
+  </data>
+  <data name="Udp.PacketHandlerError" xml:space="preserve">
+    <value>Ошибка обработки аудиопакета: {0}</value>
+  </data>
+  <data name="Tcp.PortRange" xml:space="preserve">
+    <value>Порт должен быть в диапазоне 1..65535.</value>
+  </data>
+  <data name="Tcp.AlreadyRunning" xml:space="preserve">
+    <value>TCP-приёмник уже запущен.</value>
+  </data>
+  <data name="Tcp.WaitingConnection" xml:space="preserve">
+    <value>USB (ADB): ожидание TCP-подключения к 127.0.0.1:{0}.</value>
+  </data>
+  <data name="Tcp.Stopped" xml:space="preserve">
+    <value>USB (ADB): TCP-приём остановлен.</value>
+  </data>
+  <data name="Tcp.ProbeSendFailed" xml:space="preserve">
+    <value>USB (ADB): PING не отправлен: {0}</value>
+  </data>
+  <data name="Tcp.Connected" xml:space="preserve">
+    <value>USB (ADB): ПК подключён к телефону по TCP.</value>
+  </data>
+  <data name="Tcp.PhoneNotReady" xml:space="preserve">
+    <value>USB (ADB): телефон ещё не готов ({0}). Убедитесь, что на телефоне выбран USB и нажата кнопка «Старт». Повторяю…</value>
+  </data>
+  <data name="Tcp.ClosedByPhone" xml:space="preserve">
+    <value>USB (ADB): соединение закрыто телефоном. Переподключение…</value>
+  </data>
+  <data name="Tcp.BadHeader" xml:space="preserve">
+    <value>USB (ADB): нарушен заголовок пакета, соединение перезапускается.</value>
+  </data>
+  <data name="Tcp.BadLength" xml:space="preserve">
+    <value>USB (ADB): недопустимая длина PCM {0}, соединение перезапускается.</value>
+  </data>
+  <data name="Tcp.Truncated" xml:space="preserve">
+    <value>USB (ADB): пакет оборван. Переподключение…</value>
+  </data>
+  <data name="Tcp.MalformedPacket" xml:space="preserve">
+    <value>USB (ADB): {0}, всего некорректных: {1}.</value>
+  </data>
+  <data name="Tcp.PacketHandlerError" xml:space="preserve">
+    <value>USB (ADB): ошибка обработки аудиопакета: {0}</value>
+  </data>
+  <data name="Adb.Found" xml:space="preserve">
+    <value>ADB: найден {0}.</value>
+  </data>
+  <data name="Adb.FoundInPath" xml:space="preserve">
+    <value>ADB: найден в PATH: {0}.</value>
+  </data>
+  <data name="Adb.NotFound" xml:space="preserve">
+    <value>ADB не найден. Положите platform-tools\adb.exe рядом с программой.</value>
+  </data>
+  <data name="Adb.ServerStarted" xml:space="preserve">
+    <value>ADB: сервер запущен.</value>
+  </data>
+  <data name="Adb.ServerFailed" xml:space="preserve">
+    <value>ADB: не удалось запустить сервер. {0}</value>
+  </data>
+  <data name="Adb.DevicesCommandFailed" xml:space="preserve">
+    <value>ADB devices: {0}</value>
+  </data>
+  <data name="Adb.NoDevices" xml:space="preserve">
+    <value>ADB: устройств не найдено.</value>
+  </data>
+  <data name="Adb.DeviceList" xml:space="preserve">
+    <value>ADB: {0}</value>
+  </data>
+  <data name="Adb.ForwardSet" xml:space="preserve">
+    <value>ADB: проброс tcp:{0} → tcp:{0} установлен.</value>
+  </data>
+  <data name="Adb.ForwardFailed" xml:space="preserve">
+    <value>ADB: не удалось создать проброс порта. {0}</value>
+  </data>
+  <data name="Adb.ForwardRemoved" xml:space="preserve">
+    <value>ADB: проброс tcp:{0} снят.</value>
+  </data>
+  <data name="Adb.StartProcessFailed" xml:space="preserve">
+    <value>не удалось запустить процесс adb</value>
+  </data>
+  <data name="Adb.Timeout" xml:space="preserve">
+    <value>adb {0}: превышено время ожидания ({1} мс).</value>
+  </data>
+  <data name="Adb.CommandError" xml:space="preserve">
+    <value>ADB: ошибка запуска команды «{0}»: {1}</value>
+  </data>
+</root>

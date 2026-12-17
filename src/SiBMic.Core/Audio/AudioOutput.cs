@@ -1,5 +1,6 @@
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
+using SiBMic.Core.Localization;
 using SiBMic.Core.Logging;
 
 namespace SiBMic.Core.Audio;
@@ -49,19 +50,19 @@ public sealed class AudioOutput : IDisposable
     {
         if (sampleRate is < 8000 or > 192000)
         {
-            throw new ArgumentOutOfRangeException(nameof(sampleRate), "Частота должна быть в диапазоне 8000..192000 Гц.");
+            throw new ArgumentOutOfRangeException(nameof(sampleRate), L.Get("Audio.Output.SampleRateRange"));
         }
 
         if (bufferMilliseconds is < 20 or > 5000)
         {
-            throw new ArgumentOutOfRangeException(nameof(bufferMilliseconds), "Буфер должен быть в диапазоне 20..5000 мс.");
+            throw new ArgumentOutOfRangeException(nameof(bufferMilliseconds), L.Get("Audio.Output.BufferRange"));
         }
 
         lock (_gate)
         {
             if (IsRunning)
             {
-                throw new InvalidOperationException("Аудиовыход уже запущен.");
+                throw new InvalidOperationException(L.Get("Audio.Output.AlreadyRunning"));
             }
 
             MMDevice device = ResolveDevice(deviceId, log ?? _log);
@@ -80,7 +81,7 @@ public sealed class AudioOutput : IDisposable
             {
                 if (args.Exception is not null)
                 {
-                    (log ?? _log).Error("Аудиовыход остановлен с ошибкой: " + args.Exception.Message);
+                    (log ?? _log).Error(L.Format("Audio.Output.PlaybackStoppedError", args.Exception.Message));
                 }
             };
 
@@ -103,8 +104,7 @@ public sealed class AudioOutput : IDisposable
             _overflowCount = 0;
 
             (log ?? _log).Info(
-                $"Аудиовыход открыт: «{DeviceName}», {sampleRate} Гц, PCM 16-bit mono " +
-                $"(буфер {bufferMilliseconds} мс).");
+                L.Format("Audio.Output.Opened", DeviceName, sampleRate, bufferMilliseconds));
         }
     }
 
@@ -135,9 +135,7 @@ public sealed class AudioOutput : IDisposable
             if (now - Interlocked.Read(ref _lastOverflowLogTicks) > 5000)
             {
                 Interlocked.Exchange(ref _lastOverflowLogTicks, now);
-                _log.Warn(
-                    $"Аудиобуфер переполнен ({_overflowCount} раз): пакеты отбрасываются. " +
-                    "Увеличьте буфер или проверьте сеть.");
+                _log.Warn(L.Format("Audio.Output.BufferOverflow", _overflowCount));
             }
 
             return;
@@ -149,7 +147,7 @@ public sealed class AudioOutput : IDisposable
         }
         catch (InvalidOperationException ex)
         {
-            _log.Warn("Не удалось добавить аудио в буфер: " + ex.Message);
+            _log.Warn(L.Format("Audio.Output.AddFailed", ex.Message));
         }
     }
 
@@ -189,7 +187,7 @@ public sealed class AudioOutput : IDisposable
         }
         catch (Exception ex)
         {
-            _log.Debug("Ошибка остановки WASAPI: " + ex.Message);
+            _log.Debug(L.Format("Audio.Output.StopError", ex.Message));
         }
 
         try
@@ -198,7 +196,7 @@ public sealed class AudioOutput : IDisposable
         }
         catch (Exception ex)
         {
-            _log.Debug("Ошибка освобождения WASAPI: " + ex.Message);
+            _log.Debug(L.Format("Audio.Output.DisposeError", ex.Message));
         }
 
         try
@@ -210,7 +208,7 @@ public sealed class AudioOutput : IDisposable
             // Буфер больше не нужен.
         }
 
-        _log.Info("Аудиовыход остановлен.");
+        _log.Info(L.Get("Audio.Output.Stopped"));
     }
 
     public void Dispose() => Stop();
@@ -229,11 +227,11 @@ public sealed class AudioOutput : IDisposable
                     return device;
                 }
 
-                log.Warn("Сохранённое аудиоустройство недоступно. Используется устройство по умолчанию.");
+                log.Warn(L.Get("Audio.Output.SavedDeviceUnavailable"));
             }
             catch (Exception ex)
             {
-                log.Warn($"Не удалось открыть сохранённое аудиоустройство: {ex.Message}");
+                log.Warn(L.Format("Audio.Output.SavedDeviceOpenFailed", ex.Message));
             }
         }
 
@@ -243,7 +241,7 @@ public sealed class AudioOutput : IDisposable
         }
         catch (Exception ex)
         {
-            log.Warn("Устройство связи по умолчанию недоступно: " + ex.Message);
+            log.Warn(L.Format("Audio.Output.CommunicationDeviceUnavailable", ex.Message));
             return enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
         }
     }

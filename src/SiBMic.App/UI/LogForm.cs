@@ -1,3 +1,4 @@
+using SiBMic.App.Localization;
 using SiBMic.App.Logging;
 using SiBMic.Core.Logging;
 
@@ -8,12 +9,13 @@ public sealed class LogForm : Form
 {
     private readonly LogStore _log;
     private readonly RichTextBox _box;
+    private readonly Label _pathLabel;
 
     public LogForm(LogStore log)
     {
         _log = log;
 
-        Text = "Журнал SiB Mic";
+        Text = L.Get("LogForm.Title");
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(780, 470);
@@ -73,9 +75,9 @@ public sealed class LogForm : Form
         bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 148f));
         bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 104f));
 
-        var pathLabel = new Label
+        _pathLabel = new Label
         {
-            Text = _log.LogFilePath is null ? "Файловый журнал недоступен" : _log.LogFilePath,
+            Text = _log.LogFilePath ?? L.Get("LogForm.FileUnavailable"),
             Dock = DockStyle.Fill,
             AutoEllipsis = true,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -87,7 +89,8 @@ public sealed class LogForm : Form
 
         var save = new RoundedButton
         {
-            Text = "Сохранить",
+            Text = L.Get("LogForm.Save"),
+            Tag = "LogForm.Save",
             Kind = ButtonKind.Secondary,
             Height = 30,
             Dock = DockStyle.Fill,
@@ -97,7 +100,8 @@ public sealed class LogForm : Form
 
         var clear = new RoundedButton
         {
-            Text = "Очистить",
+            Text = L.Get("LogForm.Clear"),
+            Tag = "LogForm.Clear",
             Kind = ButtonKind.Secondary,
             Height = 30,
             Dock = DockStyle.Fill,
@@ -105,7 +109,7 @@ public sealed class LogForm : Form
         };
         clear.Click += (_, _) => _box.Clear();
 
-        bottom.Controls.Add(pathLabel, 0, 0);
+        bottom.Controls.Add(_pathLabel, 0, 0);
         bottom.Controls.Add(save, 1, 0);
         bottom.Controls.Add(clear, 2, 0);
 
@@ -150,10 +154,10 @@ public sealed class LogForm : Form
 
         string prefix = entry.Level switch
         {
-            LogLevel.Error => "ОШИБКА",
-            LogLevel.Warning => "ВНИМАНИЕ",
+            LogLevel.Error => L.Get("LogForm.Error"),
+            LogLevel.Warning => L.Get("LogForm.Warning"),
             LogLevel.Debug => "DEBUG",
-            _ => "ИНФО"
+            _ => L.Get("LogForm.Info")
         };
 
         _box.AppendText(
@@ -164,8 +168,8 @@ public sealed class LogForm : Form
     {
         using var dialog = new SaveFileDialog
         {
-            Title = "Сохранить журнал SiB Mic",
-            Filter = "Текстовый файл (*.txt)|*.txt|Все файлы (*.*)|*.*",
+            Title = L.Get("LogForm.SaveDialogTitle"),
+            Filter = L.Get("LogForm.Filter"),
             FileName = $"sibmic-log-{DateTime.Now:yyyyMMdd-HHmm}.txt"
         };
 
@@ -176,12 +180,26 @@ public sealed class LogForm : Form
 
         if (_log.SaveHistory(dialog.FileName))
         {
-            _log.Info("Журнал сохранён: " + dialog.FileName);
+            _log.Info(L.Format("Log.LogSaved", dialog.FileName));
         }
         else
         {
-            MessageBox.Show(this, "Не удалось сохранить журнал.", "SiB Mic",
+            MessageBox.Show(this, L.Get("LogForm.SaveFailed"), L.Get("LogForm.MessageTitle"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    /// <summary>Перерисовывает журнал с новыми подписями после смены языка.</summary>
+    public void RefreshLocalization()
+    {
+        Text = L.Get("LogForm.Title");
+        L.Apply(this);
+        _pathLabel.Text = _log.LogFilePath ?? L.Get("LogForm.FileUnavailable");
+
+        _box.Clear();
+        foreach (LogEntry entry in _log.GetHistory())
+        {
+            AppendEntry(entry);
         }
     }
 

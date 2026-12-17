@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using SiBMic.App.Localization;
 using SiBMic.App.Logging;
 using SiBMic.App.UI;
 using SiBMic.Core.Audio;
@@ -58,6 +59,7 @@ public sealed class MainForm : Form
 
     // Трей и полное завершение
     private NotifyIcon? _trayIcon;
+    private ContextMenuStrip? _trayMenu;
     private ToolStripMenuItem? _trayAutostartItem;
     private Icon? _trayRed;
     private Icon? _trayGreen;
@@ -74,6 +76,16 @@ public sealed class MainForm : Form
         _log = new LogStore();
         _settings = _settingsStore.Load(_log);
 
+        // Первый запуск: язык ещё не выбран — берём язык системы (ru/en).
+        // Выбранный язык сразу сохраняем, чтобы он не менялся при следующих запусках.
+        string language = _settings.Language ?? L.DetectSystemLanguage();
+        L.SetLanguage(language);
+        if (_settings.Language is null)
+        {
+            _settings.Language = language;
+            _settingsStore.Save(_settings, _log);
+        }
+
         InitializeUi();
         ApplySettingsToUi();
         RefreshDevices(logWarning: true);
@@ -83,11 +95,11 @@ public sealed class MainForm : Form
         _uiTimer.Tick += (_, _) => OnUiTick();
         _uiTimer.Start();
 
-        _log.Info($"SiB-Mic {Application.ProductVersion} запущен.");
-        _log.Info($"Настройки: {_settingsStore.FilePath}");
+        _log.Info(L.Format("Log.Started", Application.ProductVersion));
+        _log.Info(L.Format("Log.Settings", _settingsStore.FilePath));
         if (_log.LogFilePath is not null)
         {
-            _log.Info($"Журнал: {_log.LogFilePath}");
+            _log.Info(L.Format("Log.LogFile", _log.LogFilePath));
         }
     }
 
@@ -139,6 +151,9 @@ public sealed class MainForm : Form
 
         Controls.Add(root);
         ResumeLayout(performLayout: true);
+
+        // Все статические подписи помечены ключами ресурсов в Tag.
+        L.Apply(this);
     }
 
     private Control BuildHeader()
@@ -188,7 +203,8 @@ public sealed class MainForm : Form
         var title = Theme.MakeLabel("SiB-Mic", Theme.TextPrimary, 14F, bold: true);
         title.Margin = new Padding(0, 0, 0, 1);
 
-        var subtitle = Theme.MakeLabel("Микрофон для ПК", Theme.TextSecondary, 8.5F);
+        var subtitle = Theme.MakeLabel(L.Get("App.Subtitle"), Theme.TextSecondary, 8.5F);
+        subtitle.Tag = "App.Subtitle";
         subtitle.Margin = new Padding(0, 0, 0, 0);
 
         titles.Controls.Add(title, 0, 0);
@@ -218,7 +234,7 @@ public sealed class MainForm : Form
 
         _statusPill = new Label
         {
-            Text = "Отключено",
+            Text = L.Get("Status.Disconnected"),
             AutoSize = true,
             Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
             ForeColor = Theme.Red,
@@ -281,7 +297,8 @@ public sealed class MainForm : Form
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        _autoDiscoverBox = Theme.MakeCheckBox("Найти телефон автоматически");
+        _autoDiscoverBox = Theme.MakeCheckBox(L.Get("Wifi.AutoDiscover"));
+        _autoDiscoverBox.Tag = "Wifi.AutoDiscover";
         _autoDiscoverBox.Checked = true;
         _autoDiscoverBox.Margin = new Padding(0, 0, 0, 2);
         _autoDiscoverBox.CheckedChanged += (_, _) => UpdateAutoDiscoverUi();
@@ -301,7 +318,8 @@ public sealed class MainForm : Form
         _ipRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         _ipRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
 
-        var ipLabel = Theme.MakeLabel("IP телефона:", Theme.TextSecondary);
+        var ipLabel = Theme.MakeLabel(L.Get("Wifi.PhoneIp"), Theme.TextSecondary);
+        ipLabel.Tag = "Wifi.PhoneIp";
         ipLabel.Anchor = AnchorStyles.Left;
         ipLabel.Margin = new Padding(0, 0, 10, 0);
 
@@ -324,7 +342,8 @@ public sealed class MainForm : Form
         card.Controls.Add(_ipRow, 0, 1);
         card.SetColumnSpan(_ipRow, 2);
 
-        var hint = Theme.MakeLabel("ПК и телефон должны быть в одной сети Wi-Fi.", Theme.TextSecondary, 8.5F);
+        var hint = Theme.MakeLabel(L.Get("Wifi.SharedNetworkHint"), Theme.TextSecondary, 8.5F);
+        hint.Tag = "Wifi.SharedNetworkHint";
         hint.Margin = new Padding(0, 8, 0, 0);
         card.Controls.Add(hint, 0, 2);
         card.SetColumnSpan(hint, 2);
@@ -346,17 +365,20 @@ public sealed class MainForm : Form
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        var hint = Theme.MakeLabel("Включите «Отладка по USB» на телефоне и подключите кабель.", Theme.TextSecondary, 9F);
+        var hint = Theme.MakeLabel(L.Get("Usb.Hint"), Theme.TextSecondary, 9F);
+        hint.Tag = "Usb.Hint";
         card.Controls.Add(hint, 0, 0);
         card.SetColumnSpan(hint, 2);
 
-        var note = Theme.MakeLabel("IP и Wi-Fi не нужны — проброс порта сделает ADB.", Theme.TextMuted, 8.5F);
+        var note = Theme.MakeLabel(L.Get("Usb.Note"), Theme.TextMuted, 8.5F);
+        note.Tag = "Usb.Note";
         note.Anchor = AnchorStyles.Left;
         note.Margin = new Padding(0, 10, 10, 0);
 
         _checkUsbButton = new RoundedButton
         {
-            Text = "Проверить ADB",
+            Text = L.Get("Usb.CheckAdb"),
+            Tag = "Usb.CheckAdb",
             Kind = ButtonKind.Secondary,
             Height = 30,
             Width = 132,
@@ -385,7 +407,8 @@ public sealed class MainForm : Form
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        var label = Theme.MakeLabel("Устройство вывода", Theme.TextSecondary, 8.5F);
+        var label = Theme.MakeLabel(L.Get("Audio.OutputDevice"), Theme.TextSecondary, 8.5F);
+        label.Tag = "Audio.OutputDevice";
         card.Controls.Add(label, 0, 0);
         card.SetColumnSpan(label, 2);
 
@@ -421,7 +444,7 @@ public sealed class MainForm : Form
             Margin = new Padding(0, 8, 10, 0)
         };
 
-        _cableLink = Theme.MakeLink("Скачать", (_, _) => OpenUrl(VbCableUrl));
+        _cableLink = Theme.MakeLink(L.Get("Audio.Download"), (_, _) => OpenUrl(VbCableUrl));
         _cableLink.Anchor = AnchorStyles.Right;
         _cableLink.Margin = new Padding(0, 8, 0, 0);
 
@@ -463,7 +486,7 @@ public sealed class MainForm : Form
 
         _pauseButton = new RoundedButton
         {
-            Text = "Пауза",
+            Text = L.Get("Action.Pause"),
             Kind = ButtonKind.Secondary,
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 6, 0),
@@ -474,7 +497,7 @@ public sealed class MainForm : Form
 
         _connectButton = new RoundedButton
         {
-            Text = "Подключиться",
+            Text = L.Get("Action.Connect"),
             Kind = ButtonKind.Primary,
             Dock = DockStyle.Fill,
             Margin = new Padding(0),
@@ -529,7 +552,7 @@ public sealed class MainForm : Form
 
         _statsLabel = new Label
         {
-            Text = "Пакеты: 0   Потери: 0   Буфер: 0 мс",
+            Text = L.Get("Stats.Zero"),
             Dock = DockStyle.Fill,
             AutoSize = false,
             AutoEllipsis = true,
@@ -542,7 +565,7 @@ public sealed class MainForm : Form
 
         _statusLabel = new Label
         {
-            Text = "Отключено. Нажмите «Подключиться».",
+            Text = L.Get("Status.DisconnectedHint"),
             Dock = DockStyle.Fill,
             AutoSize = false,
             AutoEllipsis = true,
@@ -577,12 +600,15 @@ public sealed class MainForm : Form
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-        _settingsLink = Theme.MakeLink("Настройки", (_, _) => OpenSettings());
+        _settingsLink = Theme.MakeLink(L.Get("Footer.Settings"), (_, _) => OpenSettings());
+        _settingsLink.Tag = "Footer.Settings";
 
-        var logLink = Theme.MakeLink("Журнал", (_, _) => OpenLog());
+        var logLink = Theme.MakeLink(L.Get("Footer.Log"), (_, _) => OpenLog());
+        logLink.Tag = "Footer.Log";
         logLink.Margin = new Padding(18, 0, 0, 0);
 
-        var hideLink = Theme.MakeLink("Свернуть в трей", (_, _) => HideToTray());
+        var hideLink = Theme.MakeLink(L.Get("Footer.HideToTray"), (_, _) => HideToTray());
+        hideLink.Tag = "Footer.HideToTray";
         hideLink.Anchor = AnchorStyles.Right;
 
         footer.Controls.Add(_settingsLink, 0, 0);
@@ -610,7 +636,7 @@ public sealed class MainForm : Form
 
         _ipRow.Visible = !usb && !automatic;
         _ipBox.Enabled = !connected && !usb && !automatic;
-        _ipBox.PlaceholderText = automatic ? "не требуется" : "192.168.1.100";
+        _ipBox.PlaceholderText = automatic ? L.Get("Wifi.NotRequired") : "192.168.1.100";
     }
 
     /// <summary>Wi-Fi показывает автопоиск и IP, USB (ADB) — подсказку и проверку.</summary>
@@ -629,10 +655,8 @@ public sealed class MainForm : Form
         if (!connected && !_usbBusy)
         {
             SetStatus(
-                usb
-                    ? "USB: включите «Отладка по USB» и нажмите «Подключиться»."
-                    : "Нажмите «Подключиться» — телефон найдётся автоматически.",
-                "Отключено",
+                usb ? L.Get("Status.UsbOffHint") : L.Get("Status.WifiOffHint"),
+                L.Get("Pill.Disconnected"),
                 Theme.Red,
                 Theme.TextSecondary);
         }
@@ -648,25 +672,25 @@ public sealed class MainForm : Form
         bool hasCable = devices.Any(d => d.IsVirtualCable);
         if (hasCable)
         {
-            _cableHint.Text = "VB-CABLE найден — выберите «CABLE Output» в программе.";
+            _cableHint.Text = L.Get("Audio.VbCableFound");
             _cableHint.ForeColor = Theme.Green;
-            _cableLink.Text = "Справка";
+            _cableLink.Text = L.Get("Audio.Help");
         }
         else
         {
-            _cableHint.Text = "VB-CABLE не найден — звук пойдёт в динамики.";
+            _cableHint.Text = L.Get("Audio.VbCableMissing");
             _cableHint.ForeColor = Theme.Yellow;
-            _cableLink.Text = "Скачать";
+            _cableLink.Text = L.Get("Audio.Download");
         }
 
         _connectButton.Enabled = devices.Count > 0;
         if (devices.Count == 0)
         {
-            _log.Error("Не найдено ни одного устройства воспроизведения Windows.");
+            _log.Error(L.Get("Log.NoRenderDevices"));
         }
         else if (!hasCable && logWarning)
         {
-            _log.Warn("VB-CABLE не обнаружен. Для виртуального микрофона установите VB-CABLE и перезагрузите ПК.");
+            _log.Warn(L.Get("Log.VbCableMissing"));
         }
     }
 
@@ -721,18 +745,21 @@ public sealed class MainForm : Form
             _engine = engine;
 
             SetConnectedUi(true);
-            _log.Info(
-                $"Приём: {DescribeTarget(options)}:{options.Port}, " +
-                $"{options.SampleRate} Гц, буфер {options.BufferMilliseconds} мс.");
+            _log.Info(L.Format(
+                "Log.Receiving",
+                DescribeTarget(options),
+                options.Port,
+                options.SampleRate,
+                options.BufferMilliseconds));
             UpdateTransportUi();
         }
         catch (Exception ex)
         {
-            _log.Error("Не удалось начать приём: " + DescribeException(ex));
+            _log.Error(L.Format("Log.EngineStartFailed", DescribeException(ex)));
             MessageBox.Show(
                 this,
                 DescribeException(ex),
-                "SiB-Mic — ошибка подключения",
+                L.Get("Dialog.ConnectionErrorTitle"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
         }
@@ -742,10 +769,12 @@ public sealed class MainForm : Form
     {
         if (options.UseTcp)
         {
-            return "USB (ADB) 127.0.0.1";
+            return L.Get("Describe.TargetUsb");
         }
 
-        return options.AutoDiscover ? "автопоиск" : options.ExpectedSourceIp ?? "любой IP";
+        return options.AutoDiscover
+            ? L.Get("Describe.TargetAuto")
+            : options.ExpectedSourceIp ?? L.Get("Describe.TargetAny");
     }
 
     /// <summary>
@@ -761,8 +790,8 @@ public sealed class MainForm : Form
 
         _usbBusy = true;
         _connectButton.Enabled = false;
-        _connectButton.Text = "Поиск…";
-        SetStatus("USB: запуск ADB…", "Поиск", Theme.Yellow);
+        _connectButton.Text = L.Get("Action.Searching");
+        SetStatus(L.Get("Status.UsbStartingAdb"), L.Get("Pill.Searching"), Theme.Yellow);
 
         try
         {
@@ -770,18 +799,16 @@ public sealed class MainForm : Form
 
             if (_adb.FindAdb() is null)
             {
-                const string text =
-                    "ADB не найден. Переустановите SiB-Mic (ADB входит в установщик) " +
-                    "или положите platform-tools\\adb.exe рядом с программой.";
+                string text = L.Get("Error.AdbMissing");
                 _log.Error(text);
-                MessageBox.Show(this, text, "SiB-Mic — USB", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                SetStatus("USB: ADB не найден.", "Ошибка", Theme.Red);
+                MessageBox.Show(this, text, L.Get("Dialog.UsbTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SetStatus(L.Get("Status.UsbAdbMissing"), L.Get("Pill.Error"), Theme.Red);
                 return;
             }
 
             if (!await Task.Run(_adb.StartServer))
             {
-                SetStatus("USB: не удалось запустить ADB-сервер. Смотрите журнал.", "Ошибка", Theme.Red);
+                SetStatus(L.Get("Status.UsbServerFailed"), L.Get("Pill.Error"), Theme.Red);
                 return;
             }
 
@@ -799,9 +826,9 @@ public sealed class MainForm : Form
 
                 SetStatus(
                     unauthorized
-                        ? "USB: подтвердите RSA-ключ в диалоге на телефоне."
-                        : "USB: телефон не найден. Включите «Отладка по USB» и подключите кабель.",
-                    "Ожидание",
+                        ? L.Get("Status.UsbConfirmRsa")
+                        : L.Get("Status.UsbPhoneNotFound"),
+                    L.Get("Pill.Waiting"),
                     Theme.Yellow);
 
                 await Task.Delay(2000);
@@ -813,7 +840,7 @@ public sealed class MainForm : Form
 
             if (!string.Equals(readyDevice.State, "device", StringComparison.OrdinalIgnoreCase))
             {
-                SetStatus("USB: телефон не найден или доступ не подтверждён.", "Ошибка", Theme.Red);
+                SetStatus(L.Get("Status.UsbPhoneNotReady"), L.Get("Pill.Error"), Theme.Red);
                 return;
             }
 
@@ -822,7 +849,7 @@ public sealed class MainForm : Form
             int port = _settings.Port;
             if (!await Task.Run(() => _adb.Forward(port)))
             {
-                SetStatus("USB: не удалось создать проброс порта. Смотрите журнал.", "Ошибка", Theme.Red);
+                SetStatus(L.Get("Status.UsbForwardFailed"), L.Get("Pill.Error"), Theme.Red);
                 return;
             }
 
@@ -830,7 +857,7 @@ public sealed class MainForm : Form
 
             if (_deviceBox.SelectedDevice is not AudioDeviceInfo device)
             {
-                MessageBox.Show(this, "Выберите устройство вывода.", "SiB-Mic",
+                MessageBox.Show(this, L.Get("Error.SelectOutputDevice"), L.Get("Dialog.UsbTitle"),
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 RemoveUsbForward();
                 return;
@@ -838,7 +865,7 @@ public sealed class MainForm : Form
 
             if (!device.IsVirtualCable)
             {
-                _log.Warn("Выбрано обычное устройство воспроизведения: звук будет слышен в динамиках, а не в микрофоне.");
+                _log.Warn(L.Get("Log.UsbNormalDevice"));
             }
 
             var options = new ReceiverOptions
@@ -860,7 +887,7 @@ public sealed class MainForm : Form
             _connectButton.Enabled = true;
             if (_engine is null)
             {
-                _connectButton.Text = "Подключиться";
+                _connectButton.Text = L.Get("Action.Connect");
             }
 
             UpdateTransportUi();
@@ -871,21 +898,24 @@ public sealed class MainForm : Form
     private void CheckUsb()
     {
         _adb ??= new AdbManager(_log);
-        SetStatus("USB: проверка ADB…", "Проверка", Theme.Yellow);
+        SetStatus(L.Get("Status.UsbChecking"), L.Get("Pill.Checking"), Theme.Yellow);
 
         _ = Task.Run(() =>
         {
             if (_adb.FindAdb() is null)
             {
-                _uiActions.Enqueue(() => SetStatus("USB: ADB не найден.", "Ошибка", Theme.Red));
+                _uiActions.Enqueue(() => SetStatus(
+                    L.Get("Status.UsbAdbMissing"),
+                    L.Get("Pill.Error"),
+                    Theme.Red));
                 return;
             }
 
             _adb.StartServer();
             _adb.ListDevices();
             _uiActions.Enqueue(() => SetStatus(
-                "USB: проверка выполнена, результат в журнале.",
-                "Готово",
+                L.Get("Status.UsbCheckDone"),
+                L.Get("Pill.Done"),
                 Theme.TextSecondary));
         });
     }
@@ -915,7 +945,7 @@ public sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            _log.Debug("ADB: ошибка снятия проброса: " + ex.Message);
+            _log.Debug(L.Format("Log.AdbRemoveForwardError", ex.Message));
         }
     }
 
@@ -931,21 +961,20 @@ public sealed class MainForm : Form
             if (!IPAddress.TryParse(ip, out IPAddress? parsed) ||
                 parsed.AddressFamily != AddressFamily.InterNetwork)
             {
-                error = "Введите корректный IPv4-адрес телефона, например 192.168.1.50.\n" +
-                        "Либо включите «Найти телефон автоматически».";
+                error = L.Get("Error.InvalidIpv4");
                 return false;
             }
         }
 
         if (_deviceBox.SelectedDevice is not AudioDeviceInfo device)
         {
-            error = "Выберите устройство вывода. Для виртуального микрофона это «CABLE Input (VB-Audio Virtual Cable)».";
+            error = L.Get("Error.SelectOutputDevice");
             return false;
         }
 
         if (!device.IsVirtualCable)
         {
-            _log.Warn("Выбрано обычное устройство воспроизведения: звук будет слышен в динамиках, а не в микрофоне.");
+            _log.Warn(L.Get("Log.UsbNormalDevice"));
         }
 
         options = new ReceiverOptions
@@ -972,7 +1001,7 @@ public sealed class MainForm : Form
         try
         {
             _engine.SetAudioActive(!_engine.IsAudioActive);
-            _pauseButton.Text = _engine.IsAudioActive ? "Пауза" : "Продолжить";
+            _pauseButton.Text = L.Get(_engine.IsAudioActive ? "Action.Pause" : "Action.Resume");
             if (!_engine.IsAudioActive)
             {
                 _meter.SetLevel(0f);
@@ -981,7 +1010,7 @@ public sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            _log.Error("Ошибка переключения звука: " + DescribeException(ex));
+            _log.Error(L.Format("Log.ToggleAudioError", DescribeException(ex)));
         }
     }
 
@@ -999,13 +1028,13 @@ public sealed class MainForm : Form
             }
             catch (Exception ex)
             {
-                _log.Debug("Ошибка остановки движка: " + ex.Message);
+                _log.Debug(L.Format("Log.EngineStopError", ex.Message));
             }
         }
 
         RemoveUsbForward();
         SetConnectedUi(false);
-        _log.Info("Отключено.");
+        _log.Info(L.Get("Log.Disconnected"));
         SaveSettingsFromUi();
     }
 
@@ -1014,14 +1043,14 @@ public sealed class MainForm : Form
         _autoDiscoverBox.Enabled = !connected;
         _deviceBox.Enabled = !connected;
         _refreshDevicesButton.Enabled = !connected;
-        _settingsLink.Enabled = !connected;
 
         _connectButton.Kind = connected ? ButtonKind.Danger : ButtonKind.Primary;
-        _connectButton.Text = connected ? "Отключиться" : "Подключиться";
+        _connectButton.Text = L.Get(connected ? "Action.Disconnect" : "Action.Connect");
         _connectButton.Invalidate();
 
         _pauseButton.Visible = connected;
-        _pauseButton.Text = connected && _engine?.IsAudioActive == false ? "Продолжить" : "Пауза";
+        _pauseButton.Text = L.Get(
+            connected && _engine?.IsAudioActive == false ? "Action.Resume" : "Action.Pause");
         _buttonRow.SetColumnSpan(_connectButton, connected ? 1 : 2);
 
         UpdateTransportUi();
@@ -1030,10 +1059,10 @@ public sealed class MainForm : Form
         {
             _meter.SetLevel(0f);
             _levelLabel.Text = "—";
-            _statsLabel.Text = "Пакеты: 0   Потери: 0   Буфер: 0 мс";
+            _statsLabel.Text = L.Get("Stats.Zero");
             SetStatus(
-                "Отключено. Нажмите «Подключиться».",
-                "Отключено",
+                L.Get("Status.DisconnectedHint"),
+                L.Get("Pill.Disconnected"),
                 Theme.Red,
                 Theme.TextSecondary);
             UpdateTrayConnected(false);
@@ -1044,12 +1073,12 @@ public sealed class MainForm : Form
     {
         string pill = status.State switch
         {
-            EngineState.Receiving => "Подключено",
-            EngineState.Listening => "Ожидание",
-            EngineState.NoSignal => "Нет связи",
-            EngineState.Paused => "Пауза",
-            EngineState.Faulted => "Ошибка",
-            _ => "Отключено"
+            EngineState.Receiving => L.Get("Pill.Connected"),
+            EngineState.Listening => L.Get("Pill.Waiting"),
+            EngineState.NoSignal => L.Get("Pill.NoSignal"),
+            EngineState.Paused => L.Get("Pill.Paused"),
+            EngineState.Faulted => L.Get("Pill.Error"),
+            _ => L.Get("Pill.Disconnected")
         };
 
         Color color = status.State switch
@@ -1066,7 +1095,7 @@ public sealed class MainForm : Form
 
         if (_engine is not null)
         {
-            _pauseButton.Text = _engine.IsAudioActive ? "Пауза" : "Продолжить";
+            _pauseButton.Text = L.Get(_engine.IsAudioActive ? "Action.Pause" : "Action.Resume");
         }
 
         UpdateTrayConnected(status.State == EngineState.Receiving);
@@ -1083,7 +1112,7 @@ public sealed class MainForm : Form
             }
             catch (Exception ex)
             {
-                _log.Error("Ошибка UI: " + ex.Message);
+                _log.Error(L.Format("Log.UiError", ex.Message));
             }
         }
 
@@ -1099,7 +1128,9 @@ public sealed class MainForm : Form
         {
             float level = engine.ReadLevel();
             _meter.SetLevel(level);
-            _levelLabel.Text = level > 0.0005f ? $"{20 * Math.Log10(level):0} дБ" : "—";
+            _levelLabel.Text = level > 0.0005f
+                ? L.Format("Level.Decibels", (20 * Math.Log10(level)).ToString("0"))
+                : "—";
 
             if (_uiTick % 2 == 0)
             {
@@ -1115,9 +1146,12 @@ public sealed class MainForm : Form
 
     private void UpdateStats(ReceiverSnapshot snapshot)
     {
-        _statsLabel.Text =
-            $"{snapshot.PacketsPerSecond} пак/с   Пакеты: {snapshot.PacketsReceived:N0}   " +
-            $"Потери: {snapshot.LostPackets}   Буфер: {snapshot.BufferedMilliseconds} мс";
+        _statsLabel.Text = L.Format(
+            "Stats.Live",
+            snapshot.PacketsPerSecond,
+            snapshot.PacketsReceived,
+            snapshot.LostPackets,
+            snapshot.BufferedMilliseconds);
     }
 
     private void SaveSettingsFromUi()
@@ -1137,28 +1171,75 @@ public sealed class MainForm : Form
 
     private void OpenSettings()
     {
-        if (_engine is not null)
-        {
-            return;
-        }
-
+        string previousLanguage = L.Language;
         using var dialog = new SettingsForm(
             _settings.Port,
             _settings.SampleRate,
-            _settings.BufferMilliseconds);
+            _settings.BufferMilliseconds,
+            previousLanguage,
+            networkLocked: _engine is not null);
+
+        // Язык применяется сразу, но сохраняется только по кнопке «Сохранить».
+        dialog.LanguageChanged += (_, _) => ApplyLocalization();
 
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
+            L.SetLanguage(previousLanguage);
+            ApplyLocalization();
             return;
         }
 
         _settings.Port = dialog.Port;
         _settings.SampleRate = dialog.SampleRate;
         _settings.BufferMilliseconds = dialog.BufferMilliseconds;
+        _settings.Language = dialog.Language;
         SaveSettingsFromUi();
-        _log.Info(
-            $"Настройки: порт {_settings.Port}, {_settings.SampleRate} Гц, " +
-            $"буфер {_settings.BufferMilliseconds} мс.");
+
+        L.SetLanguage(_settings.Language);
+        ApplyLocalization();
+
+        if (!string.Equals(previousLanguage, _settings.Language, StringComparison.Ordinal))
+        {
+            _log.Info(L.Get("Log.LanguageChanged"));
+        }
+
+        _log.Info(L.Format(
+            "Log.SettingsSaved",
+            _settings.Port,
+            _settings.SampleRate,
+            _settings.BufferMilliseconds));
+    }
+
+    /// <summary>Обновляет все видимые тексты после смены языка без перезапуска.</summary>
+    private void ApplyLocalization()
+    {
+        L.Apply(this);
+        if (_trayMenu is not null)
+        {
+            L.ApplyMenu(_trayMenu);
+        }
+
+        UpdateTransportUi();
+        RefreshDevices(logWarning: false);
+        _deviceBox.Invalidate();
+
+        if (_engine is null)
+        {
+            _connectButton.Text = L.Get("Action.Connect");
+            _statsLabel.Text = L.Get("Stats.Zero");
+        }
+        else
+        {
+            _connectButton.Text = L.Get("Action.Disconnect");
+            _pauseButton.Text = L.Get(_engine.IsAudioActive ? "Action.Pause" : "Action.Resume");
+            UpdateStats(_engine.CurrentSnapshot);
+
+            // Заставляем движок заново опубликовать статус уже на новом языке.
+            _engine.RefreshStatus();
+        }
+
+        UpdateTrayConnected(_trayConnected, force: true);
+        _logForm?.RefreshLocalization();
     }
 
     private void OpenLog()
@@ -1183,7 +1264,7 @@ public sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            _log.Warn("Не удалось открыть ссылку: " + ex.Message);
+            _log.Warn(L.Format("Log.OpenLinkFailed", ex.Message));
         }
     }
 
@@ -1192,13 +1273,12 @@ public sealed class MainForm : Form
         return ex switch
         {
             SocketException { SocketErrorCode: SocketError.AddressAlreadyInUse } =>
-                "UDP-порт уже занят другой программой. Выберите другой порт в настройках.",
+                L.Get("Error.PortInUse"),
             SocketException { SocketErrorCode: SocketError.AccessDenied } =>
-                "Нет доступа к порту. Попробуйте другой порт или запустите программу от имени администратора.",
-            SocketException socket => $"Сетевая ошибка: {socket.SocketErrorCode} ({socket.Message})",
-            COMException => "Не удалось открыть аудиоустройство. Проверьте, что выбрано «CABLE Input» " +
-                            "и что VB-CABLE установлен корректно.\n\n" + ex.Message,
-            UnauthorizedAccessException => "Нет доступа к файлу настроек или журнала.\n\n" + ex.Message,
+                L.Get("Error.PortAccess"),
+            SocketException socket => L.Format("Error.Network", socket.SocketErrorCode, socket.Message),
+            COMException => L.Format("Error.AudioDevice", ex.Message),
+            UnauthorizedAccessException => L.Format("Error.FileAccess", ex.Message),
             _ => ex.Message
         };
     }
@@ -1208,11 +1288,11 @@ public sealed class MainForm : Form
         bool ok = AutoStart.SetEnabled(enabled);
         if (ok)
         {
-            _log.Info(enabled ? "Автозапуск включён." : "Автозапуск выключен.");
+            _log.Info(L.Get(enabled ? "Log.AutostartEnabled" : "Log.AutostartDisabled"));
         }
         else
         {
-            _log.Warn("Не удалось изменить автозапуск в реестре.");
+            _log.Warn(L.Get("Log.AutostartFailed"));
         }
 
         _updatingAutostart = true;
@@ -1238,15 +1318,20 @@ public sealed class MainForm : Form
         _trayIcon = new NotifyIcon
         {
             Icon = _trayRed,
-            Text = "SiB-Mic — нет подключения",
+            Text = L.Get("Tray.TooltipDisconnected"),
             Visible = true
         };
 
-        ContextMenuStrip menu = Theme.CreateDarkMenu();
-        menu.Items.Add(Theme.CreateMenuItem("Показать SiB-Mic", (_, _) => ShowFromTray()));
-        menu.Items.Add(new ToolStripSeparator());
+        _trayMenu = Theme.CreateDarkMenu();
+        ToolStripMenuItem showItem = Theme.CreateMenuItem(
+            L.Get("Tray.Show"),
+            (_, _) => ShowFromTray());
+        showItem.Tag = "Tray.Show";
+        _trayMenu.Items.Add(showItem);
+        _trayMenu.Items.Add(new ToolStripSeparator());
 
-        _trayAutostartItem = Theme.CreateMenuItem("Автозапуск при входе в Windows");
+        _trayAutostartItem = Theme.CreateMenuItem(L.Get("Tray.Autostart"));
+        _trayAutostartItem.Tag = "Tray.Autostart";
         _trayAutostartItem.CheckOnClick = true;
         _trayAutostartItem.Checked = AutoStart.IsEnabled();
         _trayAutostartItem.Click += (_, _) =>
@@ -1256,12 +1341,16 @@ public sealed class MainForm : Form
                 ApplyAutostart(_trayAutostartItem.Checked);
             }
         };
-        menu.Items.Add(_trayAutostartItem);
+        _trayMenu.Items.Add(_trayAutostartItem);
 
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(Theme.CreateMenuItem("Выход", (_, _) => ExitApplication()));
+        _trayMenu.Items.Add(new ToolStripSeparator());
+        ToolStripMenuItem exitItem = Theme.CreateMenuItem(
+            L.Get("Tray.Exit"),
+            (_, _) => ExitApplication());
+        exitItem.Tag = "Tray.Exit";
+        _trayMenu.Items.Add(exitItem);
 
-        _trayIcon.ContextMenuStrip = menu;
+        _trayIcon.ContextMenuStrip = _trayMenu;
         _trayIcon.MouseClick += (_, e) =>
         {
             if (e.Button == MouseButtons.Left)
@@ -1273,21 +1362,21 @@ public sealed class MainForm : Form
         _trayIcon.BalloonTipClicked += (_, _) => ShowFromTray();
     }
 
-    private void UpdateTrayConnected(bool connected)
+    private void UpdateTrayConnected(bool connected, bool force = false)
     {
         if (_trayIcon is null || _trayRed is null || _trayGreen is null)
         {
             return;
         }
 
-        if (_trayConnected == connected)
+        if (_trayConnected == connected && !force)
         {
             return;
         }
 
         _trayConnected = connected;
         _trayIcon.Icon = connected ? _trayGreen : _trayRed;
-        _trayIcon.Text = connected ? "SiB-Mic — подключено" : "SiB-Mic — нет подключения";
+        _trayIcon.Text = L.Get(connected ? "Tray.TooltipConnected" : "Tray.TooltipDisconnected");
     }
 
     private void ShowFromTray()
@@ -1318,7 +1407,7 @@ public sealed class MainForm : Form
             _trayIcon.ShowBalloonTip(
                 4000,
                 "SiB-Mic",
-                "Программа свёрнута в трей. Микрофон продолжает работать.",
+                L.Get("Tray.BalloonText"),
                 ToolTipIcon.Info);
         }
         catch

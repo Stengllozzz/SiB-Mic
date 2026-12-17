@@ -2,6 +2,7 @@
 using System.Net.Sockets;
 using System.Text;
 using SiBMic.Core.Audio;
+using SiBMic.Core.Localization;
 using SiBMic.Core.Logging;
 using SiBMic.Core.Networking;
 using SiBMic.Core.Protocol;
@@ -120,23 +121,35 @@ public sealed class ReceiverEngine : IDisposable
 
     public ReceiverSnapshot CurrentSnapshot => Volatile.Read(ref _snapshot);
 
+    /// <summary>
+    /// Сбрасывает кэш последнего статуса, чтобы UI получил тот же статус
+    /// заново уже на новом языке после переключения локализации.
+    /// </summary>
+    public void RefreshStatus()
+    {
+        lock (_statusGate)
+        {
+            _lastMessage = null;
+        }
+    }
+
     public void Start(ReceiverOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
 
         if (options.Port is < 1 or > 65535)
         {
-            throw new ArgumentOutOfRangeException(nameof(options), "Порт должен быть в диапазоне 1..65535.");
+            throw new ArgumentOutOfRangeException(nameof(options), L.Get("Engine.PortRange"));
         }
 
         if (options.SampleRate is < 8000 or > 192000)
         {
-            throw new ArgumentOutOfRangeException(nameof(options), "Некорректная частота дискретизации.");
+            throw new ArgumentOutOfRangeException(nameof(options), L.Get("Engine.SampleRateInvalid"));
         }
 
         if (options.BufferMilliseconds is < 20 or > 2000)
         {
-            throw new ArgumentOutOfRangeException(nameof(options), "Буфер должен быть в диапазоне 20..2000 мс.");
+            throw new ArgumentOutOfRangeException(nameof(options), L.Get("Engine.BufferRange"));
         }
 
         // В TCP-режиме (USB через ADB) IP не нужен: подключаемся к 127.0.0.1.
@@ -146,7 +159,7 @@ public sealed class ReceiverEngine : IDisposable
         {
             if (_running)
             {
-                throw new InvalidOperationException("Приём уже запущен.");
+                throw new InvalidOperationException(L.Get("Engine.AlreadyRunning"));
             }
 
             var audio = new AudioOutput(_log);
@@ -201,13 +214,13 @@ public sealed class ReceiverEngine : IDisposable
                 _probePayload = Encoding.ASCII.GetBytes(ProtocolConstants.HandshakePayload);
                 _probeTimer = new Timer(OnProbeTimer, null, 300, 1000);
                 _log.Info(options.UseTcp
-                    ? $"USB (ADB): PING раз в секунду на 127.0.0.1:{probePort}."
+                    ? L.Format("Engine.ProbeUsb", probePort)
                     : _probeBroadcast
-                        ? $"Автопоиск: широковещательное рукопожатие \"{ProtocolConstants.HandshakePayload}\" на порт {probePort}."
-                        : $"Рукопожатие: отправляю \"{ProtocolConstants.HandshakePayload}\" на {_probeTarget}.");
+                        ? L.Format("Engine.ProbeBroadcast", ProtocolConstants.HandshakePayload, probePort)
+                        : L.Format("Engine.ProbeTarget", ProtocolConstants.HandshakePayload, _probeTarget));
             }
 
-            _log.Info("Приём запущен.");
+            _log.Info(L.Get("Engine.Started"));
         }
 
         PublishStatus(EngineState.Listening, BuildWaitingMessage(options, sourceIp));
@@ -246,12 +259,12 @@ public sealed class ReceiverEngine : IDisposable
                     _jitter = CreateJitter(audio, options);
                     _audioActive = true;
                     _hasEverReceived = false;
-                    _log.Info("Вывод звука возобновлён.");
+                    _log.Info(L.Get("Engine.AudioResumed"));
                 }
                 catch (Exception ex)
                 {
                     resumeError = ex;
-                    _log.Error("Не удалось возобновить аудиовыход: " + ex.Message);
+                    _log.Error(L.Format("Engine.AudioResumeFailed", ex.Message));
                 }
             }
         }
@@ -262,17 +275,17 @@ public sealed class ReceiverEngine : IDisposable
 
         if (resumeError is not null)
         {
-            PublishStatus(EngineState.Faulted, "Ошибка аудиовыхода: " + resumeError.Message);
+            PublishStatus(EngineState.Faulted, L.Format("Engine.AudioOutputError", resumeError.Message));
             return;
         }
 
         if (active)
         {
-            PublishStatus(EngineState.Listening, "Ожидание аудиопакетов...");
+            PublishStatus(EngineState.Listening, L.Get("Engine.WaitingPackets"));
         }
         else
         {
-            PublishStatus(EngineState.Paused, "Пауза: звук не выводится, UDP-порт продолжает слушаться.");
+            PublishStatus(EngineState.Paused, L.Get("Engine.Paused"));
         }
     }
 
@@ -322,14 +335,14 @@ public sealed class ReceiverEngine : IDisposable
         if (receiver is not null)
         {
             receiver.PacketReceived -= OnPacketReceived;
-            try { receiver.Dispose(); } catch (Exception ex) { _log.Debug("Ошибка остановки приёмника: " + ex.Message); }
+            try { receiver.Dispose(); } catch (Exception ex) { _log.Debug(L.Format("Engine.ReceiverStopError", ex.Message)); }
         }
 
-        try { jitter?.Dispose(); } catch (Exception ex) { _log.Debug("Ошибка jitter-буфера: " + ex.Message); }
-        try { audio?.Dispose(); } catch (Exception ex) { _log.Debug("Ошибка аудиовыхода: " + ex.Message); }
+        try { jitter?.Dispose(); } catch (Exception ex) { _log.Debug(L.Format("Engine.JitterDisposeError", ex.Message)); }
+        try { audio?.Dispose(); } catch (Exception ex) { _log.Debug(L.Format("Engine.AudioDisposeError", ex.Message)); }
 
         Volatile.Write(ref _snapshot, ReceiverSnapshot.Empty);
-        PublishStatus(EngineState.Stopped, "Отключено.");
+        PublishStatus(EngineState.Stopped, L.Get("Engine.Stopped"));
     }
 
     public void Dispose()
@@ -409,27 +422,26 @@ public sealed class ReceiverEngine : IDisposable
 
             if (!_audioActive)
             {
-                PublishStatus(EngineState.Paused, "Пауза: звук не выводится, UDP-порт продолжает слушаться.");
+                PublishStatus(EngineState.Paused, L.Get("Engine.Paused"));
             }
             else if (silence.TotalMilliseconds < 2500)
             {
                 PublishStatus(
                     EngineState.Receiving,
-                    $"Подключено: {r.LastEndpoint} → «{audio.DeviceName}»");
+                    L.Format("Engine.Connected", r.LastEndpoint, audio.DeviceName));
             }
             else if (silence.TotalSeconds < 6)
             {
                 // Короткий пропуск: не пугаем пользователя, просто ждём.
                 PublishStatus(
                     EngineState.Listening,
-                    $"Ожидание данных от телефона… ({(int)silence.TotalSeconds} с без пакетов)");
+                    L.Format("Engine.WaitingData", (int)silence.TotalSeconds));
             }
             else if (_hasEverReceived || r.PacketsReceived > 0)
             {
                 PublishStatus(
                     EngineState.NoSignal,
-                    $"Связь потеряна: нет пакетов {(int)silence.TotalSeconds} с. " +
-                    "Проверьте телефон, кабель/ADB и Wi-Fi — приём продолжается автоматически.");
+                    L.Format("Engine.ConnectionLost", (int)silence.TotalSeconds));
             }
             else
             {
@@ -440,7 +452,7 @@ public sealed class ReceiverEngine : IDisposable
         }
         catch (Exception ex)
         {
-            _log.Error("Ошибка в цикле статистики: " + ex.Message);
+            _log.Error(L.Format("Engine.StatsLoopError", ex.Message));
         }
     }
 
@@ -485,7 +497,7 @@ public sealed class ReceiverEngine : IDisposable
         }
         catch (Exception ex)
         {
-            _log.Debug("Ошибка рукопожатия: " + ex.Message);
+            _log.Debug(L.Format("Engine.ProbeError", ex.Message));
         }
     }
 
@@ -508,7 +520,7 @@ public sealed class ReceiverEngine : IDisposable
         }
         catch (Exception ex)
         {
-            _log.Debug("Ошибка обработчика статуса: " + ex.Message);
+            _log.Debug(L.Format("Engine.StatusHandlerError", ex.Message));
         }
     }
 
@@ -516,20 +528,18 @@ public sealed class ReceiverEngine : IDisposable
     {
         if (options.UseTcp)
         {
-            return $"USB (ADB): ожидание соединения на порту {options.Port}. " +
-                   "На телефоне выберите USB и нажмите «Старт».";
+            return L.Format("Engine.WaitingUsb", options.Port);
         }
 
         if (options.AutoDiscover)
         {
-            return $"Автопоиск телефона на UDP-порту {options.Port}. " +
-                   "Нажмите «Старт» в приложении на телефоне — адрес определится сам.";
+            return L.Format("Engine.WaitingAutoDiscover", options.Port);
         }
 
         string source = string.IsNullOrWhiteSpace(sourceIp) || sourceIp == "*"
-            ? "любого адреса"
+            ? L.Get("Engine.AnyAddress")
             : sourceIp;
-        return $"Ожидание пакетов от {source} на UDP-порту {options.Port}. Запустите отправитель на телефоне.";
+        return L.Format("Engine.WaitingFrom", source, options.Port);
     }
 
     private static string? NormalizeSourceIp(string? sourceIp)
@@ -542,7 +552,7 @@ public sealed class ReceiverEngine : IDisposable
         string trimmed = sourceIp.Trim();
         if (!IPAddress.TryParse(trimmed, out IPAddress? parsed) || parsed.AddressFamily != AddressFamily.InterNetwork)
         {
-            throw new ArgumentException($"Некорректный IPv4-адрес телефона: {sourceIp}.", nameof(sourceIp));
+            throw new ArgumentException(L.Format("Engine.InvalidSourceIp", sourceIp), nameof(sourceIp));
         }
 
         return parsed.ToString();

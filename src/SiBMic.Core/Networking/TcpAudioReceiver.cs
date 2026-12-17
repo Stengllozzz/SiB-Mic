@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
+using SiBMic.Core.Localization;
 using SiBMic.Core.Logging;
 using SiBMic.Core.Protocol;
 
@@ -48,14 +49,14 @@ public sealed class TcpAudioReceiver : IAudioReceiver
     {
         if (port is < 1 or > 65535)
         {
-            throw new ArgumentOutOfRangeException(nameof(port), "Порт должен быть в диапазоне 1..65535.");
+            throw new ArgumentOutOfRangeException(nameof(port), L.Get("Tcp.PortRange"));
         }
 
         lock (_lifecycle)
         {
             if (_running)
             {
-                throw new InvalidOperationException("TCP-приёмник уже запущен.");
+                throw new InvalidOperationException(L.Get("Tcp.AlreadyRunning"));
             }
 
             _port = port;
@@ -68,7 +69,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
             };
             _thread.Start();
 
-            _log?.Info($"USB (ADB): ожидание TCP-подключения к 127.0.0.1:{port}.");
+            _log?.Info(L.Format("Tcp.WaitingConnection", port));
         }
     }
 
@@ -95,7 +96,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
         try { client?.Close(); } catch (Exception ex) { _log?.Debug("TCP: " + ex.Message); }
         try { thread?.Join(1500); } catch (Exception ex) { _log?.Debug("TCP: " + ex.Message); }
 
-        _log?.Info("USB (ADB): TCP-приём остановлен.");
+        _log?.Info(L.Get("Tcp.Stopped"));
     }
 
     public ReceiverStatistics GetStatistics()
@@ -135,7 +136,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
         }
         catch (Exception ex)
         {
-            _log?.Debug("USB (ADB): PING не отправлен: " + ex.Message);
+            _log?.Debug(L.Format("Tcp.ProbeSendFailed", ex.Message));
             return false;
         }
     }
@@ -175,7 +176,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
                 }
 
                 loggedFailure = false;
-                _log?.Info("USB (ADB): ПК подключён к телефону по TCP.");
+                _log?.Info(L.Get("Tcp.Connected"));
                 ReadLoop(stream);
             }
             catch (Exception ex)
@@ -183,9 +184,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
                 if (_running && !loggedFailure)
                 {
                     loggedFailure = true;
-                    _log?.Info(
-                        "USB (ADB): телефон ещё не готов (" + ex.Message +
-                        "). Убедитесь, что на телефоне выбран USB и нажата кнопка «Старт». Повторяю…");
+                    _log?.Info(L.Format("Tcp.PhoneNotReady", ex.Message));
                 }
             }
             finally
@@ -216,7 +215,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
             {
                 if (_running)
                 {
-                    _log?.Warn("USB (ADB): соединение закрыто телефоном. Переподключение…");
+                    _log?.Warn(L.Get("Tcp.ClosedByPhone"));
                 }
 
                 return;
@@ -226,7 +225,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
                 header[4] != ProtocolConstants.Version)
             {
                 Interlocked.Increment(ref _malformedPackets);
-                _log?.Warn("USB (ADB): нарушен заголовок пакета, соединение перезапускается.");
+                _log?.Warn(L.Get("Tcp.BadHeader"));
                 return;
             }
 
@@ -236,7 +235,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
                 (payloadLength & 1) != 0)
             {
                 Interlocked.Increment(ref _malformedPackets);
-                _log?.Warn($"USB (ADB): недопустимая длина PCM {payloadLength}, соединение перезапускается.");
+                _log?.Warn(L.Format("Tcp.BadLength", payloadLength));
                 return;
             }
 
@@ -245,7 +244,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
             {
                 if (_running)
                 {
-                    _log?.Warn("USB (ADB): пакет оборван. Переподключение…");
+                    _log?.Warn(L.Get("Tcp.Truncated"));
                 }
 
                 return;
@@ -259,8 +258,10 @@ public sealed class TcpAudioReceiver : IAudioReceiver
                 packet is null)
             {
                 Interlocked.Increment(ref _malformedPackets);
-                _log?.Warn("USB (ADB): " + PacketCodec.DescribeError(error) +
-                           $", всего некорректных: {Interlocked.Read(ref _malformedPackets)}.");
+                _log?.Warn(L.Format(
+                    "Tcp.MalformedPacket",
+                    PacketCodec.DescribeError(error),
+                    Interlocked.Read(ref _malformedPackets)));
                 continue;
             }
 
@@ -274,7 +275,7 @@ public sealed class TcpAudioReceiver : IAudioReceiver
             }
             catch (Exception ex)
             {
-                _log?.Error("USB (ADB): ошибка обработки аудиопакета: " + ex.Message);
+                _log?.Error(L.Format("Tcp.PacketHandlerError", ex.Message));
             }
         }
     }

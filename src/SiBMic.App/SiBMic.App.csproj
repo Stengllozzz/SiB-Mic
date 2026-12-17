@@ -6,6 +6,10 @@
     <RootNamespace>SiBMic.App</RootNamespace>
     <AssemblyName>SiBMic</AssemblyName>
     <AssemblyTitle>SiB-Mic</AssemblyTitle>
+    <Authors>Stengllozzz</Authors>
+    <Company>Stengllozzz</Company>
+    <Copyright>Copyright © 2026 Stengllozzz</Copyright>
+    <RepositoryUrl>https://github.com/Stengllozzz/SiB-Mic</RepositoryUrl>
     <ApplicationDefaultFont>Segoe UI, 9pt</ApplicationDefaultFont>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>

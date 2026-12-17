@@ -29,8 +29,8 @@ object PacketCodec {
      * [target] должен быть не меньше HEADER_SIZE + length.
      */
     fun encode(sequence: Int, timestampUs: Long, pcm: ByteArray, length: Int, target: ByteArray): Int {
-        require(length > 0 && length <= MAX_PAYLOAD) { "Недопустимая длина PCM: $length" }
-        require(target.size >= HEADER_SIZE + length) { "Буфер меньше пакета" }
+        require(length > 0 && length <= MAX_PAYLOAD) { "Invalid PCM length: $length" }
+        require(target.size >= HEADER_SIZE + length) { "Buffer smaller than packet" }
 
         val buffer = ByteBuffer.wrap(target).order(ByteOrder.LITTLE_ENDIAN)
         buffer.put(MAGIC)

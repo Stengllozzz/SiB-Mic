@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using SiBMic.Core.Localization;
 using SiBMic.Core.Logging;
 
 namespace SiBMic.Core.Networking;
@@ -50,7 +51,7 @@ public sealed class AdbManager
             if (File.Exists(candidate))
             {
                 _adbPath = candidate;
-                _log.Info($"ADB: найден {candidate}.");
+                _log.Info(L.Format("Adb.Found", candidate));
                 return candidate;
             }
         }
@@ -66,7 +67,7 @@ public sealed class AdbManager
                     if (File.Exists(candidate))
                     {
                         _adbPath = candidate;
-                        _log.Info($"ADB: найден в PATH: {candidate}.");
+                        _log.Info(L.Format("Adb.FoundInPath", candidate));
                         return candidate;
                     }
                 }
@@ -77,7 +78,7 @@ public sealed class AdbManager
             }
         }
 
-        _log.Warn("ADB не найден. Положите platform-tools\\adb.exe рядом с программой.");
+        _log.Warn(L.Get("Adb.NotFound"));
         return null;
     }
 
@@ -87,11 +88,11 @@ public sealed class AdbManager
         bool ok = Run("start-server", out _, out string error);
         if (ok)
         {
-            _log.Info("ADB: сервер запущен.");
+            _log.Info(L.Get("Adb.ServerStarted"));
         }
         else
         {
-            _log.Warn("ADB: не удалось запустить сервер. " + error.Trim());
+            _log.Warn(L.Format("Adb.ServerFailed", error.Trim()));
         }
 
         return ok;
@@ -114,7 +115,7 @@ public sealed class AdbManager
 
         if (!Run("devices", out string output, out string error))
         {
-            _log.Warn("ADB devices: " + error.Trim());
+            _log.Warn(L.Format("Adb.DevicesCommandFailed", error.Trim()));
             return result;
         }
 
@@ -136,8 +137,8 @@ public sealed class AdbManager
         }
 
         _log.Info(result.Count == 0
-            ? "ADB: устройств не найдено."
-            : "ADB: " + string.Join(", ", result.Select(d => $"{d.Serial} [{d.State}]")));
+            ? L.Get("Adb.NoDevices")
+            : L.Format("Adb.DeviceList", string.Join(", ", result.Select(d => $"{d.Serial} [{d.State}]"))));
 
         return result;
     }
@@ -156,11 +157,11 @@ public sealed class AdbManager
         bool ok = Run(WithSerial($"forward tcp:{port} tcp:{port}"), out _, out string error);
         if (ok)
         {
-            _log.Info($"ADB: проброс tcp:{port} → tcp:{port} установлен.");
+            _log.Info(L.Format("Adb.ForwardSet", port));
         }
         else
         {
-            _log.Warn("ADB: не удалось создать проброс порта. " + error.Trim());
+            _log.Warn(L.Format("Adb.ForwardFailed", error.Trim()));
         }
 
         return ok;
@@ -174,7 +175,7 @@ public sealed class AdbManager
         }
 
         Run(WithSerial($"forward --remove tcp:{port}"), out _, out _);
-        _log.Info($"ADB: проброс tcp:{port} снят.");
+        _log.Info(L.Format("Adb.ForwardRemoved", port));
     }
 
     private string WithSerial(string arguments) =>
@@ -202,7 +203,7 @@ public sealed class AdbManager
             using Process? process = Process.Start(startInfo);
             if (process is null)
             {
-                stderr = "не удалось запустить процесс adb";
+                stderr = L.Get("Adb.StartProcessFailed");
                 return false;
             }
 
@@ -212,7 +213,7 @@ public sealed class AdbManager
             if (!process.WaitForExit(CommandTimeoutMs))
             {
                 try { process.Kill(entireProcessTree: true); } catch { /* уже завершился */ }
-                stderr = $"adb {arguments}: превышено время ожидания ({CommandTimeoutMs} мс).";
+                stderr = L.Format("Adb.Timeout", arguments, CommandTimeoutMs);
                 _log.Warn(stderr);
                 return false;
             }
@@ -224,7 +225,7 @@ public sealed class AdbManager
         catch (Exception ex)
         {
             stderr = ex.Message;
-            _log.Warn($"ADB: ошибка запуска команды «{arguments}»: {ex.Message}");
+            _log.Warn(L.Format("Adb.CommandError", arguments, ex.Message));
             return false;
         }
     }

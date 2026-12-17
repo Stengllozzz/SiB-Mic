@@ -35,8 +35,8 @@ object LogRepository {
         }
     }
 
-    fun clear() {
+    fun clear(message: String) {
         _lines.value = emptyList()
-        log("Журнал очищен")
+        log(message)
     }
 }

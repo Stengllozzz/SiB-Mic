@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
+using SiBMic.Core.Localization;
 using SiBMic.Core.Logging;
 using SiBMic.Core.Protocol;
 
@@ -52,14 +53,14 @@ public sealed class UdpAudioReceiver : IAudioReceiver
     {
         if (port is < 1 or > 65535)
         {
-            throw new ArgumentOutOfRangeException(nameof(port), "Порт должен быть в диапазоне 1..65535.");
+            throw new ArgumentOutOfRangeException(nameof(port), L.Get("Udp.PortRange"));
         }
 
         lock (_lifecycle)
         {
             if (_running)
             {
-                throw new InvalidOperationException("UDP-приёмник уже запущен.");
+                throw new InvalidOperationException(L.Get("Udp.AlreadyRunning"));
             }
 
             IPAddress? expected = null;
@@ -68,7 +69,7 @@ public sealed class UdpAudioReceiver : IAudioReceiver
                 if (!IPAddress.TryParse(expectedSourceIp.Trim(), out var parsed) ||
                     parsed.AddressFamily != AddressFamily.InterNetwork)
                 {
-                    throw new ArgumentException($"Некорректный IPv4-адрес: {expectedSourceIp}.", nameof(expectedSourceIp));
+                    throw new ArgumentException(L.Format("Udp.InvalidIp", expectedSourceIp), nameof(expectedSourceIp));
                 }
 
                 expected = parsed;
@@ -102,8 +103,8 @@ public sealed class UdpAudioReceiver : IAudioReceiver
             _thread.Start();
 
             _log.Info(expected is null
-                ? $"UDP-порт {port} открыт. Фильтр по IP отключён (принимаются пакеты с любого адреса)."
-                : $"UDP-порт {port} открыт. Ожидаем пакеты от {expected}.");
+                ? L.Format("Udp.OpenedAny", port)
+                : L.Format("Udp.OpenedFrom", port, expected));
         }
     }
 
@@ -132,7 +133,7 @@ public sealed class UdpAudioReceiver : IAudioReceiver
         }
         catch (Exception ex)
         {
-            _log.Debug("Ошибка при закрытии UDP-сокета: " + ex.Message);
+            _log.Debug(L.Format("Udp.CloseError", ex.Message));
         }
 
         try
@@ -141,10 +142,10 @@ public sealed class UdpAudioReceiver : IAudioReceiver
         }
         catch (Exception ex)
         {
-            _log.Debug("Ошибка при остановке потока приёмника: " + ex.Message);
+            _log.Debug(L.Format("Udp.ThreadStopError", ex.Message));
         }
 
-        _log.Info("UDP-приём остановлен.");
+        _log.Info(L.Get("Udp.Stopped"));
     }
 
     public ReceiverStatistics GetStatistics()
@@ -179,7 +180,7 @@ public sealed class UdpAudioReceiver : IAudioReceiver
         }
         catch (Exception ex)
         {
-            _log.Debug($"Не удалось отправить рукопожатие на {target}: {ex.Message}");
+            _log.Debug(L.Format("Udp.ProbeSendFailed", target, ex.Message));
             return false;
         }
     }
@@ -208,7 +209,7 @@ public sealed class UdpAudioReceiver : IAudioReceiver
             }
             catch (Exception ex)
             {
-                _log.Debug($"Широковещательный пакет на {target} не отправлен: {ex.Message}");
+                _log.Debug(L.Format("Udp.BroadcastSendFailed", target, ex.Message));
             }
         }
 
@@ -333,8 +334,8 @@ public sealed class UdpAudioReceiver : IAudioReceiver
                 }
 
                 LogThrottled(ref _lastSocketErrorLogTicks,
-                    () => _log.Warn($"Ошибка UDP-приёма: {ex.SocketErrorCode} ({ex.Message}). Повтор через 100 мс."),
-                    $"Ошибки UDP-приёма повторяются: {ex.SocketErrorCode}.");
+                    () => _log.Warn(L.Format("Udp.ReceiveError", ex.SocketErrorCode, ex.Message)),
+                    L.Format("Udp.ReceiveErrorRepeated", ex.SocketErrorCode));
                 Thread.Sleep(100);
                 continue;
             }
@@ -345,7 +346,7 @@ public sealed class UdpAudioReceiver : IAudioReceiver
                     break;
                 }
 
-                _log.Error("Неожиданная ошибка UDP-приёма: " + ex.Message);
+                _log.Error(L.Format("Udp.UnexpectedError", ex.Message));
                 Thread.Sleep(100);
                 continue;
             }
@@ -365,8 +366,8 @@ public sealed class UdpAudioReceiver : IAudioReceiver
             {
                 Interlocked.Increment(ref _foreignPackets);
                 LogThrottled(ref _lastForeignLogTicks,
-                    () => _log.Warn($"Пакет с чужого адреса {remote} проигнорирован (ожидается {_expectedAddress})."),
-                    $"Пакеты с чужого адреса игнорируются, всего: {Interlocked.Read(ref _foreignPackets)}.");
+                    () => _log.Warn(L.Format("Udp.ForeignPacket", remote, _expectedAddress)),
+                    L.Format("Udp.ForeignRepeated", Interlocked.Read(ref _foreignPackets)));
                 continue;
             }
 
@@ -374,8 +375,8 @@ public sealed class UdpAudioReceiver : IAudioReceiver
             {
                 Interlocked.Increment(ref _malformedPackets);
                 LogThrottled(ref _lastMalformedLogTicks,
-                    () => _log.Warn($"Отброшен некорректный пакет от {remote}: {PacketCodec.DescribeError(error)}."),
-                    $"Некорректные пакеты: {Interlocked.Read(ref _malformedPackets)}.");
+                    () => _log.Warn(L.Format("Udp.MalformedPacket", remote, PacketCodec.DescribeError(error))),
+                    L.Format("Udp.MalformedRepeated", Interlocked.Read(ref _malformedPackets)));
                 continue;
             }
 
@@ -388,7 +389,7 @@ public sealed class UdpAudioReceiver : IAudioReceiver
             }
             catch (Exception ex)
             {
-                _log.Error("Ошибка обработки аудиопакета: " + ex.Message);
+                _log.Error(L.Format("Udp.PacketHandlerError", ex.Message));
             }
         }
     }

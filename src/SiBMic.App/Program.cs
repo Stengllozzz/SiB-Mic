@@ -1,3 +1,5 @@
+using SiBMic.App.Localization;
+
 namespace SiBMic.App;
 
 internal static class Program
@@ -49,7 +51,7 @@ internal static class Program
 
     private static void ReportFatal(Exception? exception)
     {
-        string message = exception?.ToString() ?? "Неизвестная ошибка";
+        string message = exception?.ToString() ?? L.Get("Program.UnknownError");
         try
         {
             string directory = Path.Combine(
@@ -67,8 +69,8 @@ internal static class Program
         }
 
         MessageBox.Show(
-            "Произошла ошибка:\n\n" + message,
-            "SiB-Mic — ошибка",
+            L.Format("Program.ErrorMessage", message),
+            L.Get("Program.ErrorTitle"),
             MessageBoxButtons.OK,
             MessageBoxIcon.Error);
     }
