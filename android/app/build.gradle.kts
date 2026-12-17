@@ -31,9 +31,13 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
-            create("release") {
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
+        create("release") {
+            if (keystorePropertiesFile.exists()) {
+                // Путь из keystore.properties может быть указан относительно android/ (rootProject)
+                // или относительно android/app, поэтому выбираем существующий вариант.
+                val storeFilePath = keystoreProperties.getProperty("storeFile")
+                val candidate = rootProject.file(storeFilePath)
+                storeFile = if (candidate.exists()) candidate else file(storeFilePath)
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -44,7 +48,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

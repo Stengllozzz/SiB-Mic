@@ -42,6 +42,25 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
+      - name: Prepare release keystore
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p android/keystore
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/keystore/sibmic-release.jks
+          {
+            echo "storeFile=keystore/sibmic-release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/keystore.properties
+
       - name: Build and test
         working-directory: android
         run: ./gradlew assembleDebug testDebugUnitTest --no-daemon --console=plain
@@ -51,4 +70,15 @@ jobs:
         with:
           name: sibmic-debug-apk
           path: android/app/build/outputs/apk/debug/sibmic.apk
+          if-no-files-found: error
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --console=plain
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: sibmic-release-apk
+          path: android/app/build/outputs/apk/release/sibmic.apk
           if-no-files-found: error
