@@ -40,6 +40,8 @@ flowchart LR
 
 <img src="docs/images/pc-main.png" width="516" alt="Окно SiB-Mic на Windows">
 
+<img src="docs/images/pc-settings.png" width="516" alt="Настройки и выбор языка">
+
 **Android**
 
 | Wi-Fi | USB (ADB) |
